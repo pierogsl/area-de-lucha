@@ -109,6 +109,10 @@ h3,summary{font-size:clamp(21px,1.72vw,27px);line-height:1.17;font-weight:780;le
 #conteo{color:#bbbfc8;font-size:14px}
 .empty button{color:var(--cyan);text-decoration:underline}
 .field{background:#101216}
+.short-link{display:inline-flex;align-items:center;min-height:42px;gap:7px;color:var(--cyan);font-size:14px;font-weight:700}
+.short-link:hover,.story strong{color:var(--paper)}
+.short-link .ico{width:15px;height:15px}
+.team summary{text-wrap:balance;overflow-wrap:anywhere}
 .extras{margin-top:40px;padding-top:25px;border-top:1px solid #33373e;font-size:15px;flex-wrap:wrap}
 .extras div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .story{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(44px,6vw,110px)}
