@@ -1,57 +1,19 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<meta name="robots" content="noindex">
-<title>404 — Área de Lucha</title>
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--cyan:#01dffc;--pink:#e21672;--line:rgba(255,255,255,.14)}
-*{box-sizing:border-box}
-body{
-  margin:0;min-height:100svh;display:grid;place-items:center;overflow:hidden;
-  background:
-    radial-gradient(circle at 78% 24%,rgba(1,223,252,.13),transparent 28%),
-    radial-gradient(circle at 20% 80%,rgba(226,22,114,.12),transparent 28%),
-    #000;
-  color:#fff;font-family:Archivo,Arial,sans-serif;
-}
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
-  background-size:72px 72px;
-}
-main{
-  position:relative;width:min(720px,calc(100% - 32px));padding:54px 34px;
-  border:1px solid var(--line);background:rgba(0,0,0,.74);text-align:center;
-  backdrop-filter:blur(14px);
-}
-.logo{width:min(300px,72%);margin:0 auto 44px}
-.kicker{color:#999;font-size:.65rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
-h1{margin:10px 0 12px;font-size:clamp(5rem,20vw,10rem);line-height:.8;letter-spacing:-.08em}
-h1 span{color:transparent;-webkit-text-stroke:1px #fff}
-p{max-width:520px;margin:0 auto;color:#999;line-height:1.7}
-a{
-  min-height:50px;margin-top:30px;padding:0 19px;display:inline-flex;align-items:center;justify-content:center;
-  background:#fff;color:#000;font-size:.69rem;font-weight:900;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;
-}
-a:hover{background:var(--cyan)}
-.rule{width:82px;height:2px;margin:28px auto 0;background:linear-gradient(90deg,var(--cyan) 0 50%,var(--pink) 50%)}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/estilo.css">
+  <title>Página no encontrada | Área de Lucha</title>
 </head>
-<body>
-<main>
-  <img class="logo" src="/assets/logo.svg" alt="Área de Lucha">
-  <div class="kicker">Fuera del área</div>
-  <h1>4<span>0</span>4</h1>
-  <p>La página que buscás no existe o cambió de dirección.</p>
-  <a href="/">Volver a Área de Lucha ↗</a>
-  <div class="rule" aria-hidden="true"></div>
-</main>
+<body class="lost">
+  <main class="wrap">
+    <a class="logo" href="/"><img src="/assets/marca.svg" width="96" height="58" alt="Área de Lucha"></a>
+    <div class="kicker"><i class="stripes"></i>Error 404</div>
+    <h1>Esta página<br><em>no existe<span>.</span></em></h1>
+    <div class="ctas"><a href="/" class="button primary">Volver al inicio</a><a class="button outline" href="/#programas">Ver programas</a></div>
+  </main>
 </body>
 </html>
