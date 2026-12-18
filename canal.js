@@ -54,6 +54,11 @@
   window.addEventListener('pageshow',scrollUpdate);
   if ('ResizeObserver' in window) new ResizeObserver(scrollUpdate).observe(document.body);
   $('#year').textContent = new Date().getFullYear();
+  $$('.fotos .foto').forEach(photo => photo.addEventListener('focus', () => {
+    if (photo.matches(':focus-visible') && photo.parentElement.scrollWidth > photo.parentElement.clientWidth) {
+      photo.scrollIntoView({block:'nearest', inline:'center', behavior:'instant'});
+    }
+  }));
   if (!$('#player')) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
