@@ -215,11 +215,15 @@
     if (!api) api = new Promise((resolve, reject) => {
       const previous = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = () => { resolve(window.YT); previous?.(); };
-      const script = document.createElement('script');
-      script.src = 'https://www.youtube.com/iframe_api';
-      script.referrerPolicy = 'strict-origin-when-cross-origin';
-      script.onerror = () => { api = null; reject(); };
-      document.head.append(script);
+      const src = 'https://www.youtube.com/iframe_api';
+      const existing = document.querySelector('script[src="' + src + '"]');
+      const script = existing || document.createElement('script');
+      script.addEventListener('error', () => { if (!existing) script.remove(); api = null; reject(); },{once:true});
+      if (!existing) {
+        script.src = src;
+        script.referrerPolicy = 'strict-origin-when-cross-origin';
+        document.head.append(script);
+      }
     });
     return api;
   }

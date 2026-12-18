@@ -220,3 +220,11 @@
  .ig-pie span{display:none}
  .ig-original{margin:auto}
 }
+
+.ig-destino{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:var(--tap);font-size:calc(13 * var(--u));color:#fff}
+.ig-destino .ico{color:var(--ig-color);width:1.15em}
+.ig-destino:hover,.ig-destino:focus-visible{text-decoration:underline}
+.ig-pie .ig-original{margin:0 0 0 auto}
+@media(max-width:355px),(max-height:600px) and (min-width:540px){
+  .ig-pie .ig-original,.ig-destino{font-size:12px;gap:3px}
+}

@@ -208,9 +208,20 @@
   const frame = $('#frame'), title = $('#video-title'), chapters = $('#chapters'), direct = $('#direct');
   let sequence = [];
   let selected, lastFocus;
+  const continuidad = typeof player.showModal !== 'function' ? null : window.adlContinuidad?.({
+    videos,player,open(article,start,origin){
+      if (article.hidden) resetCatalog();
+      openPlayer(article,start,origin);
+    }
+  });
   function playFrom(start, autoplay) {
+    continuidad?.detach(selected);
     const id = selected.dataset.video;
     const url = new URL('https://www.youtube-nocookie.com/embed/' + id);
+    if (continuidad) {
+      url.searchParams.set('enablejsapi','1');
+      url.searchParams.set('origin',location.origin);
+    }
     if (autoplay) url.searchParams.set('autoplay','1');
     if (start) url.searchParams.set('start',String(start));
     url.searchParams.set('playsinline','1');
@@ -223,17 +234,20 @@
     iframe.src = url.href;
     direct.href = $('.watch',selected).href + (start ? '&t=' + start + 's' : '');
     frame.replaceChildren(iframe);
+    continuidad?.attach(iframe,selected,start);
     $$('a',chapters).forEach(a => Number(a.dataset.start) === start ? a.setAttribute('aria-current','true') : a.removeAttribute('aria-current'));
   }
   function openPlayer(article, start=0, origin) {
     selected = article;
     title.textContent = $('h3',article).textContent;
     chapters.replaceChildren(...$$('.marks a',article).map(link => link.cloneNode(true)));
-    if (!player.open) {
-      lastFocus = origin || $('.watch',article);
+    if (!player.open || !sequence.includes(article)) {
       sequence = normalize(input.value) ? rails.flatMap(row=>row.visible()) :
         rails.find(row=>row.rail.contains(article)).visible();
       $('#siguiente').hidden = $('#anterior').hidden = sequence.length<2;
+    }
+    if (!player.open) {
+      lastFocus = origin || $('.watch',article);
       player.showModal();
     }
     playFrom(start,true);
@@ -265,7 +279,7 @@
     $('#anterior').addEventListener('click',()=>navigate(-1));
     let gesture;
     player.addEventListener('touchstart',e=>{
-      gesture=e.touches.length===1 && !e.target.closest('#frame, #chapters, button, a') ? e.touches[0] : null;
+      gesture=e.touches.length===1 && !e.target.closest('#frame, #chapters, button, a, input') ? e.touches[0] : null;
     },{passive:true});
     player.addEventListener('touchcancel',()=>{gesture=null;});
     player.addEventListener('touchend',e=>{
@@ -283,7 +297,8 @@
     });
     player.addEventListener('close', () => {
       frame.replaceChildren();
-      lastFocus?.focus({preventScroll:true});
+      const target = lastFocus?.isConnected ? lastFocus : ($('.adl-continue .adl-play') || input);
+      target.focus({preventScroll:true});
     });
   }
 

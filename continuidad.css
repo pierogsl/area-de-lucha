@@ -1,0 +1,97 @@
+/* Accesos a momentos compartidos, progreso local y episodios relacionados. */
+.adl-sr{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
+}
+.adl-continue,.adl-linked,.adl-end:not(:empty){
+  position:relative;display:flex;align-items:center;gap:10px;
+  margin:0 0 16px;padding:10px 16px 10px 10px;
+  border:1px solid #343746;border-radius:14px;
+  background:linear-gradient(107deg,#11232f,#11141e 66%,#1e1220);
+}
+.adl-continue::after{
+  content:"";position:absolute;bottom:0;left:12px;right:12px;height:3px;
+  background:linear-gradient(90deg,var(--cyan),var(--pink)) left/var(--visto) 100% no-repeat,#343746;
+  border-radius:3px;
+}
+.adl-play{
+  flex:1;min-width:0;display:grid;align-items:center;
+  grid-template-columns:clamp(90px,10vw,142px) minmax(0,1fr) auto;
+  gap:16px;min-height:48px;border-radius:9px;line-height:1.25;
+}
+.adl-play img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.adl-detail{display:grid;gap:4px;min-width:0}
+.adl-detail strong{font-size:clamp(16px,1.45vw,20px);font-weight:740;overflow-wrap:anywhere}
+.adl-eyebrow{
+  font-size:12px;font-weight:740;letter-spacing:.075em;
+  text-transform:uppercase;color:var(--cyan);
+}
+.adl-from,.adl-share{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;font-size:14px;line-height:1.25;font-weight:680;
+}
+.adl-from{
+  min-height:42px;padding:0 14px;border-radius:24px;color:#071116;
+  background:var(--cyan);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.adl-play:is(:hover,:focus-visible) .adl-from{background:var(--paper)}
+.adl-play:is(:hover,:focus-visible) strong{color:var(--cyan)}
+.adl-forget{
+  min-height:44px;font-size:14px;font-weight:590;color:var(--secondary);
+  padding-inline:10px;text-decoration:underline;text-underline-offset:4px;
+}
+.adl-forget:is(:hover,:focus-visible){color:var(--paper)}
+#player #frame{min-height:200px;max-height:min(61dvh,max(200px,94dvh - 265px))}
+.adl-end:not(:empty){margin:12px 22px 0;background:linear-gradient(104deg,#261426,#101621 65%,#0b252c)}
+.adl-moment{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;padding:11px 22px 0}
+.adl-share{
+  min-height:44px;max-width:100%;border:1px solid #4c5564;
+  border-radius:9px;padding:8px 13px;background:#191f29;
+}
+.adl-share:is(:hover,:focus-visible){border-color:var(--cyan)}
+.adl-share .ico,.adl-time{color:var(--cyan)}
+.adl-time{font-variant-numeric:tabular-nums}
+.adl-share-state{font-size:14px;color:var(--secondary)}
+.adl-share-state:empty,.adl-time:empty{display:none}
+.adl-copy{
+  flex-basis:100%;min-width:0;border-radius:8px;background:#0c1118;
+  padding:9px 12px;font-size:16px;border:1px solid #657086;
+}
+@media (max-width:700px),(max-width:1366px) and (max-aspect-ratio:2/3){
+  .adl-continue,.adl-linked,.adl-end:not(:empty){
+    align-items:stretch;padding:10px 12px;gap:4px;flex-direction:column;
+  }
+  .adl-play{
+    grid-template-columns:clamp(72px,24vw,112px) minmax(0,1fr);
+    gap:4px 12px;
+  }
+  .adl-play img{grid-row:span 2;height:100%;min-height:74px}
+  .adl-detail{gap:3px}
+  .adl-detail strong{font-size:16px;line-height:1.2}
+  .adl-eyebrow{font-size:11px}
+  .adl-from{min-height:29px;font-size:14px;padding:0;background:none;color:var(--cyan);justify-self:start}
+  .adl-play:is(:hover,:focus-visible) .adl-from{color:var(--paper);background:none}
+  .adl-forget{align-self:flex-end;padding:0 2px}
+  .adl-end:not(:empty){margin:10px 12px 0}
+  .adl-moment{padding:10px 13px 0}
+  .adl-share{width:100%;padding:8px;flex-wrap:wrap}
+}
+@media (min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
+  .adl-play{grid-template-columns:24vw 1fr;gap:1vw 3vw}
+  .adl-detail strong{font-size:4.2vw}
+  .adl-eyebrow{font-size:2.8vw}
+  .adl-continue,.adl-linked,.adl-end:not(:empty){padding:3vw}
+  .adl-forget,.adl-from,.adl-moment :is(button,span,input){font-size:3.5vw;min-height:8vw}
+}
+
+.adl-wa{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#91f5bc;min-height:44px;padding-inline:9px;font-size:14px;font-weight:650}
+.adl-wa:hover{text-decoration:underline}
+.adl-wa .ico{width:15px}
+@media(max-width:700px),(max-aspect-ratio:2/3) and (max-width:1366px){
+  .adl-moment{gap:3px 7px}
+  .adl-share{width:auto;flex:1 1 auto;gap:6px;font-size:14px}
+  .adl-wa{flex:1 1 auto;padding-inline:2px}
+}
+@media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
+  .adl-wa{font-size:3.4vw;min-height:10vw}
+}

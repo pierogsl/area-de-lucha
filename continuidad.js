@@ -1,0 +1,300 @@
+// El catálogo local es la única fuente de IDs y títulos admitidos.
+(() => {
+  'use strict';
+  const key = 'adl-continuar-v1';
+  const apiURL = 'https://www.youtube.com/iframe_api';
+  // Comparte la API si el reproductor de rock ya la inició. Este módulo
+  // sólo la solicita cuando el visitante elige reproducir un episodio.
+  let loading;
+  function youtube(){
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (loading) return loading;
+    loading = new Promise((resolve,reject) => {
+      const prior = window.onYouTubeIframeAPIReady;
+      const existing = document.querySelector('script[src="' + apiURL + '"]');
+      const script = existing || document.createElement('script');
+      const timeout = setTimeout(fail,12000);
+      function fail(){
+        clearTimeout(timeout);
+        loading = null;
+        if (!existing) script.remove();
+        reject();
+      }
+      window.onYouTubeIframeAPIReady = () => {
+        clearTimeout(timeout);
+        resolve(window.YT);
+        prior?.();
+      };
+      script.addEventListener('error',fail,{once:true});
+      if (!existing) {
+        script.referrerPolicy = 'strict-origin-when-cross-origin';
+        script.src = apiURL;
+        document.head.append(script);
+      }
+    });
+    return loading;
+  }
+  const related = {
+    '9G58E5zS75c':'_xyg6_wNTxQ', // MMA y BJJ
+    '_xyg6_wNTxQ':'9G58E5zS75c',
+    'RJ5fG-e5OBs':'Z8iFdiO1k18', // Preparación y competencia
+    'Z8iFdiO1k18':'eW1pDaidU-8',
+    'eW1pDaidU-8':'RJ5fG-e5OBs',
+    'QKQNWxAIuaw':'FqEhdNLMX0A', // Paravóley
+    'FqEhdNLMX0A':'QKQNWxAIuaw',
+    'GCpLliESKks':'Kc4WKiHeR8o', // Recorridos por el Regimiento
+    'Kc4WKiHeR8o':'jV_TuZFU63I',
+    'jV_TuZFU63I':'GCpLliESKks',
+    'Hw1QjJDCt08':'bQ7E1sBCKlg', // LEF Combat
+    'bQ7E1sBCKlg':'Hw1QjJDCt08'
+  };
+  function time(sec){
+    const h = Math.floor(sec/3600);
+    const m = Math.floor(sec/60)%60;
+    const two = value => String(value).padStart(2,'0');
+    return (h ? h + ':' + two(m) : m) + ':' + two(sec%60);
+  }
+  function element(tag,cls,text){
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    if (tag === 'button') el.type = 'button';
+    return el;
+  }
+
+  window.adlContinuidad = ({videos,player,open}) => {
+    const catalog = new Map(videos.map(card => {
+      const id = card.dataset.video;
+      const duration = card.querySelector('.thumb time').textContent.trim();
+      const seconds = duration.split(':').reduce((n,s) => n*60 + Number(s),0);
+      return [id,{id,card,duration,seconds,title:card.querySelector('h3').textContent.trim()}];
+    }));
+    const anchor = document.getElementById('buscador');
+    const totals = [...catalog.values()].reduce((sum,item)=>sum+item.seconds,0);
+    const gesture = document.getElementById('ayuda-gesto');
+    if (gesture && Number.isFinite(totals)) {
+      const duration = (totals >= 3600 ? Math.floor(totals/3600) + ' h ' : '') + Math.floor(totals%3600/60) + ' min';
+      gesture.lastChild.textContent = ' Deslizá para explorar · ' + catalog.size + ' videos · ' + duration;
+    }
+    const saved = element('div','adl-continue');
+    const notice = element('p','adl-sr');
+    notice.setAttribute('role','status');
+    anchor.before(saved,notice);
+    const frame = document.getElementById('frame');
+    const next = element('div','adl-end');
+    next.setAttribute('aria-live','polite');
+    const bar = element('div','adl-moment');
+    const share = element('button','adl-share');
+    share.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 10.5 15 6.6M8 13.5 15 17.4"/></svg>';
+    const action = element('span','');
+    const stamp = element('span','adl-time');
+    stamp.setAttribute('aria-hidden','true');
+    share.append(action,stamp);
+    const status = element('span','adl-share-state');
+    status.setAttribute('role','status');
+    const manual = element('input','adl-copy');
+    manual.readOnly = true;
+    manual.setAttribute('aria-label','Enlace al video para copiar');
+    manual.hidden = true;
+    manual.addEventListener('click',()=>manual.select());
+    const wa = element('a','adl-wa','WhatsApp');
+    wa.target = '_blank';
+    wa.rel = 'noopener noreferrer';
+    wa.setAttribute('aria-label','Compartir este momento por WhatsApp');
+    wa.addEventListener('click',()=>{ if (active) { tick(active); updateWhatsapp(active); } });
+    bar.append(share,wa,status,manual);
+    frame.after(next,bar);
+
+    // Las fichas del catálogo siguen disponibles para empezar desde cero.
+    function cardLink(item,label,seconds){
+      const link = element('a','adl-play chapter-hit');
+      const thumb = item.card.querySelector('.thumb img').cloneNode(false);
+      thumb.alt = '';
+      const body = element('span','adl-detail');
+      body.append(element('span','adl-eyebrow',label),element('strong','',item.title));
+      const cta = element('span','adl-from',seconds ? 'Desde ' + time(seconds) : item.duration);
+      cta.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#play"/></svg>' + cta.textContent;
+      link.href = item.card.querySelector('.watch').href + (seconds ? '&t=' + seconds + 's' : '');
+      link.append(thumb,body,cta);
+      link.addEventListener('click',event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        const replacing = player.open;
+        open(item.card,seconds,link);
+        if (replacing) player.querySelector('.dismiss').focus({preventScroll:true});
+      });
+      return link;
+    }
+    // El enlace compartido salta la intro, pero espera un toque para abrir YouTube.
+    const params = new URLSearchParams(location.search);
+    const linked = catalog.get(params.get('video'));
+    const offset = params.get('t') || '0';
+    if (linked && /^\d{1,6}$/.test(offset) && Number(offset) < linked.seconds) {
+      const row = element('div','adl-linked');
+      row.append(cardLink(linked,'Momento compartido',Number(offset)));
+      saved.before(row);
+    }
+
+    // Una sola marca por navegador. Un bloqueo de almacenamiento nunca
+    // interrumpe la reproducción, los capítulos ni el enlace directo.
+    function read(){
+      try {
+        const data = JSON.parse(localStorage.getItem(key));
+        const item = catalog.get(data?.id);
+        if (item && Number.isInteger(data.at) && data.at>20 && data.at<item.seconds-10) return data;
+      } catch {}
+    }
+    function forget(id){
+      if (read()?.id === id) {
+        try { localStorage.removeItem(key); } catch {}
+      }
+    }
+    function render(){
+      const mark = read();
+      saved.hidden = !mark;
+      saved.replaceChildren();
+      if (!mark) return;
+      const item = catalog.get(mark.id);
+      const clear = element('button','adl-forget','Borrar progreso');
+      clear.addEventListener('click',()=>{
+        forget(mark.id);
+        render();
+        notice.textContent = saved.hidden ? 'Progreso borrado de este navegador.' : 'El progreso cambió en otra pestaña.';
+        document.getElementById('buscar').focus({preventScroll:true});
+      });
+      saved.append(cardLink(item,'Continuar viendo',mark.at),clear);
+      saved.style.setProperty('--visto',(100*mark.at/item.seconds)+'%');
+    }
+    render();
+    window.addEventListener('storage',event=>{
+      if ((event.key === key || event.key === null) && !player.open) render();
+    });
+    let active, watched = 0;
+    function tick(session,flush=false){
+      if (session !== active || !session.ready) return;
+      const yt = session.api;
+      const id = session.item.id;
+      let at,duration;
+      try {
+        const playingId = yt.getVideoData?.()?.video_id;
+        if (playingId && playingId !== id) return;
+        at = yt.getCurrentTime();
+        duration = Math.min(yt.getDuration(),session.item.seconds);
+      } catch { return; }
+      if (!Number.isFinite(at) || at<0 || !Number.isFinite(duration) || duration<=0) return;
+      const now = performance.now();
+      const seconds = Math.floor(at);
+      if (seconds !== session.moment) {
+        session.moment = seconds;
+        updateWhatsapp(session);
+      }
+      stamp.textContent = time(seconds);
+      if (session.playing) {
+        // Un salto de capítulo o de barra no equivale a tiempo reproducido.
+        const elapsed = (now-session.lastTime)/1000;
+        const delta = at-session.lastAt;
+        if (delta>0 && delta<=elapsed*2.5+.35) watched += Math.min(delta,elapsed);
+        if (watched>20 && seconds>20 && (flush || seconds!==session.written && now-session.storedAt>4000)) {
+          if (seconds>=duration-10) forget(id);
+          else {
+            try { localStorage.setItem(key,JSON.stringify({id,at:seconds})); } catch {}
+          }
+          session.written = seconds;
+          session.storedAt = now;
+        }
+      }
+      session.lastTime = now;
+      session.lastAt = at;
+    }
+    function state(session,value){
+      if (session !== active) return;
+      const states = window.YT.PlayerState;
+      clearInterval(session.timer);
+      tick(session,true);
+      session.playing = value === states.PLAYING;
+      if (session.playing) {
+        next.replaceChildren();
+        session.timer = setInterval(()=>tick(session),1000);
+      } else if (value === states.ENDED) {
+        forget(session.item.id);
+        watched = 0;
+        const suggestion = catalog.get(related[session.item.id]);
+        if (suggestion) next.replaceChildren(cardLink(suggestion,'Seguí con',0));
+      }
+    }
+    function detach(upcoming){
+      if (!active) return;
+      const prev = active;
+      tick(prev,true);
+      if (prev.item.card !== upcoming) watched = 0;
+      active = null;
+      clearInterval(prev.timer);
+      try { prev.api?.destroy(); } catch {}
+    }
+    function attach(iframe,article,start){
+      const item = catalog.get(article.dataset.video);
+      const session = active = {item,moment:start,storedAt:0,playing:false};
+      next.replaceChildren();
+      status.textContent = '';
+      manual.hidden = true;
+      updateWhatsapp(session);
+      action.textContent = start ? 'Compartir desde' : 'Compartir video';
+      stamp.textContent = start ? time(start) : '';
+      youtube().then(YT=>{
+        if (session !== active || !frame.contains(iframe)) return;
+        session.api = new YT.Player(iframe,{events:{
+          onReady(event){
+            if (session !== active) return;
+            session.api = event.target;
+            session.ready = true;
+            action.textContent = 'Compartir desde';
+            state(session,event.target.getPlayerState());
+          },
+          onStateChange(event){ if (session.ready) state(session,event.data); }
+        }});
+      }).catch(()=>{}); // El iframe nativo sigue siendo reproducible.
+    }
+    player.addEventListener('close',()=>{detach();render();});
+    window.addEventListener('pagehide',()=>{if (active) tick(active,true);});
+    document.addEventListener('visibilitychange',()=>{if (document.hidden && active) tick(active,true);});
+
+    function shareURL(session){
+      const at = Math.min(session.moment,session.item.seconds-1);
+      const url = new URL('/',location.origin);
+      url.searchParams.set('video',session.item.id);
+      url.searchParams.set('t',String(at));
+      url.hash = 'programas';
+      return {url,at};
+    }
+    function updateWhatsapp(session) {
+      const {url,at} = shareURL(session);
+      wa.href = 'https://wa.me/?text=' + encodeURIComponent(session.item.title + ' · Área de Lucha' + (at ? ' · ' + time(at) : '') + ' ' + url.href);
+    }
+    share.addEventListener('click',async()=>{
+      const session = active;
+      if (!session) return;
+      tick(session);
+      const {url,at} = shareURL(session);
+      status.textContent = '';
+      manual.hidden = true;
+      if (navigator.share) {
+        try {
+          await navigator.share({title:session.item.title + ' · Área de Lucha',url:url.href});
+          return;
+        } catch (err) { if (err.name === 'AbortError' || active !== session) return; }
+      }
+      try {
+        await navigator.clipboard.writeText(url.href);
+        if (active === session) status.textContent = 'Enlace copiado · ' + time(at);
+      } catch {
+        if (active !== session) return;
+        manual.hidden = false;
+        manual.value = url.href;
+        status.textContent = 'Seleccioná Copiar para compartir el enlace.';
+        manual.focus();
+        manual.select();
+      }
+    });
+    return {attach,detach};
+  };
+})();

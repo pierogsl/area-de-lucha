@@ -5,6 +5,13 @@
   const dialog = document.getElementById('ig-viewer');
   const frame = document.getElementById('ig-frame');
   const direct = dialog.querySelector('.ig-original');
+  const destination = dialog.querySelector('.ig-destino');
+  // Sólo los tres recortes del canal tienen un destino audiovisual cotejado.
+  const originals = new Map([
+    ['DbXHaNsu7rU','_xyg6_wNTxQ'],
+    ['DbVnDuxuhFZ','eXesJxQe93E'],
+    ['DbYktXjRI-Z','bQ7E1sBCKlg']
+  ]);
   const [prev,next] = root.querySelectorAll('.ig-pasos button');
   const back = dialog.querySelector('.back');
   const forward = dialog.querySelector('.ig-adelante');
@@ -110,6 +117,19 @@
       else btn.removeAttribute('aria-current');
     });
     const shortcode = new URL(link.href).pathname.split('/reel/')[1].split('/')[0];
+    if (destination) {
+      const source = originals.get(shortcode);
+      const topic = card.dataset.disciplina === 'judo' ? 'Judo' : 'BJJ';
+      const caption = source ? 'Ver en YouTube' : 'Historia del ' + topic;
+      destination.href = source ? 'https://www.youtube.com/watch?v=' + source : '/' + topic.toLowerCase() + '/';
+      destination.target = source ? '_blank' : '_self';
+      destination.rel = 'noopener noreferrer';
+      destination.querySelector('b').textContent = caption;
+      destination.querySelector('use').setAttribute('href',source ? '#play' : '#out');
+      destination.setAttribute('aria-label',source ? caption + ' · ' + label : caption);
+      destination.hidden = false;
+      document.getElementById('ig-hint').classList.add('adl-sr');
+    }
     const embed = document.createElement('iframe');
     embed.title = 'Reel de Instagram · ' + label;
     embed.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -157,6 +177,7 @@
   forward.addEventListener('click',()=>adjacent(1));
   exit.addEventListener('click',()=>dialog.close());
   direct.addEventListener('click',()=>dialog.close());
+  destination?.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e=>{
     if(e.target !== dialog) return;
     const b = dialog.getBoundingClientRect();
@@ -167,8 +188,9 @@
   // tira permiten navegar sin interceptar el botón de reproducción.
   let moved = false;
   dialog.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button !== 0 || !e.target.closest('.ig-mando,.ig-bar')) return;
+    if (!e.isPrimary || e.button !== 0) return;
     moved = false;
+    if (e.target.closest('a,.ig-cerrar') || !e.target.closest('.ig-mando,.ig-bar')) return;
     const node = e.target.closest('button,a,.ig-mando,.ig-bar');
     drag = {x:e.clientX,y:e.clientY,id:e.pointerId,left:thumbs.scrollLeft,
       scrub:thumbs.contains(e.target),unit:thumbs.children.length>1 ? thumbs.children[1].offsetLeft-thumbs.children[0].offsetLeft : 0};
