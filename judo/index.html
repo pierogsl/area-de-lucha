@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/tatami.css?v=4">
 <link rel="stylesheet" href="/rock.css?v=2">
 <link rel="stylesheet" href="/historia.css?v=4">
-<link rel="stylesheet" href="/reels.css?v=1">
+<link rel="stylesheet" href="/reels.css?v=2">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Área de Lucha">
 <meta property="og:locale" content="es_AR">
@@ -28,7 +28,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Historia del judo, de Tokio a la Argentina","description":"De las primeras clases de Jigoro Kano en un templo a la medalla de oro de Paula Pareto. Seis momentos de la historia del judo con una mirada argentina.","image":"https://www.areadelucha.com/assets/judo.webp","inLanguage":"es-AR","datePublished":"2026-12-17","author":{"@type":"Organization","name":"Área de Lucha","url":"https://www.areadelucha.com/"},"mainEntityOfPage":"https://www.areadelucha.com/judo/","citation":["https://ijf.org/page/history-and-culture/39/the-synthesis-5","https://www.federacionformosajudo.com/historia-del-judo/","https://www.judoargentina.org/quienes-somos","https://ijf.org/page/history-and-culture/3/kano-and-the-begining-of-the-judo-movement","https://ijf.org/news/tokyo-1964-the-first-chapter","https://www.ijf.org/news/show/the-golden-girls","https://www.ijf.org/country/arg/results?year=1980","https://www.coarg.org.ar/consejo-ejecutivo/item/13825-paula-pareto"]}</script>
 <script defer src="/canal.js?v=4"></script>
 <script defer src="/rock.js?v=3"></script>
-<script defer src="/reels.js?v=1"></script>
+<script defer src="/reels.js?v=2"></script>
 <script defer src="/historia.js?v=2"></script>
 </head>
 <body class="chronicle judo">
@@ -286,15 +286,26 @@
     <a href="#inicio" class="circle up" aria-label="Subir al inicio"><svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
   </div>
 </footer>
-<dialog id="ig-viewer" aria-label="Reproductor de Instagram">
+<dialog id="ig-viewer" aria-label="Reels del tatami" aria-describedby="ig-hint">
   <div class="ig-bar">
-    <button class="circle back" type="button" aria-label="Reel anterior"><svg class="ico" aria-hidden="true"><use href="#go"/></svg></button>
-    <span aria-live="polite"></span>
-    <button class="circle" type="button" aria-label="Reel siguiente"><svg class="ico" aria-hidden="true"><use href="#go"/></svg></button>
-    <button class="circle ig-cerrar" type="button" aria-label="Cerrar Reel"><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="ig-indice" aria-live="polite" aria-atomic="true"><span class="ig-num"></span><strong></strong></div>
+    <button class="circle ig-cerrar" type="button" aria-label="Cerrar Reel" autofocus><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button>
   </div>
-  <div id="ig-frame"></div>
-  <a class="ig-original" target="_blank" rel="noopener noreferrer">Abrir en Instagram <svg class="ico" aria-hidden="true"><use href="#out"/></svg></a>
+  <div class="ig-escena">
+    <div class="ig-carga" role="status">Cargando Reel…</div>
+    <div id="ig-frame"></div>
+  </div>
+  <div class="ig-mando">
+    <div class="ig-secuencia">
+      <button class="circle back" type="button" aria-label="Reel anterior"><svg class="ico" aria-hidden="true"><use href="#go"/></svg></button>
+      <div id="ig-tiras" role="group" aria-label="Elegí un Reel"></div>
+      <button class="circle ig-adelante" type="button" aria-label="Reel siguiente"><svg class="ico" aria-hidden="true"><use href="#go"/></svg></button>
+    </div>
+    <div class="ig-pie">
+      <span id="ig-hint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5"/></svg> Deslizá la tira</span>
+      <a class="ig-original" target="_blank" rel="noopener noreferrer">Abrir en Instagram <svg class="ico" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </div>
 </dialog>
 </body>
 </html>
