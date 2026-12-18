@@ -1,0 +1,49 @@
+/* Horizonte · apertura de la portada */
+#intro-adl {
+  position:fixed;inset:0;z-index:40;isolation:isolate;overflow:hidden;
+  display:grid;place-items:center;background:#000;cursor:pointer;
+  user-select:none;touch-action:pan-y pinch-zoom;
+}
+#intro-adl video {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(108vmax,150vmin);height:auto;aspect-ratio:1;pointer-events:none;
+}
+#intro-adl button {
+  position:absolute;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));
+  display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
+  border:1px solid #ffffff45;background:#08090cbf;border-radius:24px;
+  padding:0 15px;color:white;font-size:14px;font-weight:650;
+}
+#intro-adl button:hover,#intro-adl button:focus-visible{border-color:var(--cyan);color:var(--cyan)}
+#intro-adl button svg{width:15px;height:16px;fill:currentColor}
+#intro-adl p{
+  position:absolute;bottom:max(5vh,env(safe-area-inset-bottom));margin:0;
+  font:720 clamp(10px,1.35vmin,15px)/1.4 var(--body);letter-spacing:.26em;
+  text-transform:uppercase;text-align:center;text-shadow:0 2px 10px #000,0 0 4px #000;
+  color:#fff;opacity:0
+}
+#intro-adl p::before,#intro-adl p::after{content:"";display:inline-block;background:var(--cyan);width:1.75em;height:2px;vertical-align:middle;margin:0 1em}
+#intro-adl p::after{background:var(--pink)}
+#intro-adl.en-curso p{animation:lema-adl 1.85s .38s both}
+#intro-adl::after{content:"";position:absolute;bottom:0;left:0;width:var(--avance,0%);height:3px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+@keyframes lema-adl{
+  0%,100%{opacity:0;translate:0 5px}
+  19%,86%{opacity:.94;translate:0 0}
+}
+@property --radio-portal{syntax:'<percentage>';inherits:false;initial-value:-15%}
+@keyframes paso-adl{
+  from{--radio-portal:-15%;opacity:1}
+  to{--radio-portal:102%;opacity:0}
+}
+#intro-adl.salida{
+  mask-image:radial-gradient(ellipse farthest-corner,transparent var(--radio-portal),black calc(var(--radio-portal) + 14%));
+  animation:paso-adl .36s cubic-bezier(.38,.04,.74,.68) forwards;
+}
+html.con-intro:not(.revelando) .hero :is(h1,.kicker,p,.ctas){animation-play-state:paused}
+html.con-intro #rock-toggle[hidden]{display:flex!important;visibility:hidden}
+html.revelando .hero :is(h1,.kicker,p,.ctas){animation-delay:0s}
+footer .ver-intro{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--cyan);font-weight:670;white-space:nowrap;margin-left:10px}
+footer .ver-intro:hover{text-decoration:underline}
+footer .ver-intro .ico{width:13px}
+@media (max-height:400px){#intro-adl p{bottom:7px}}
+@media (prefers-reduced-motion:reduce){#intro-adl.en-curso p{opacity:1}}

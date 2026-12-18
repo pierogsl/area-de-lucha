@@ -1,5 +1,9 @@
-(() => {
+(async () => {
   'use strict';
+  // El reproductor se prepara cuando la apertura ya dejó libre la portada.
+  if (document.documentElement.classList.contains('con-intro')) {
+    await new Promise(done => window.addEventListener('adl-portada',done,{once:true}));
+  }
   const tracks = [
     {"id":"oPuD8otUMjg","title":"Sucio y desprolijo","artist":"Divididos","duration":"4:23","version":"Teatro Flores, 2015"},
     {"id":"-7A84sr-olY","title":"El final es en donde partí","artist":"La Renga con Alejandro Sokol","duration":"4:50","version":"River, 2004"},
