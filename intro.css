@@ -1,13 +1,40 @@
-/* Universo · apertura de la portada */
+/* Inmersión · apertura de la portada */
 #intro-adl {
   position:fixed;inset:0;z-index:40;isolation:isolate;overflow:hidden;
-  display:grid;place-items:center;background:#000;cursor:pointer;
+  display:grid;place-items:center;background:#04050c;cursor:grab;
   user-select:none;touch-action:pan-y pinch-zoom;
 }
-#intro-adl video {
-  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
-  object-fit:contain;object-position:center;
+#intro-adl::before{
+  content:"";position:absolute;inset:-12%;opacity:.94;
+  transform:translate3d(var(--fondo-x,0),var(--fondo-y,0),0) scale(1.06);
 }
+#intro-adl.arrastrando{cursor:grabbing}
+#intro-adl video{
+  position:absolute;top:50%;left:50%;width:min(100%,185vh);
+  height:auto;aspect-ratio:16/9;object-fit:contain;pointer-events:none;
+  transform:translate3d(-50%,-50%,0) var(--orbita,rotate(0deg));
+  mask-image:linear-gradient(to right,transparent,#000 10% 90%,transparent),
+             linear-gradient(to bottom,transparent,#000 12% 88%,transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+#intro-adl.vertical video{width:min(100%,105vh);aspect-ratio:6/13}
+#intro-adl button,#intro-adl p,#intro-adl .gesto-adl{z-index:1}
+#intro-adl .gesto-adl{
+  position:absolute;left:50%;bottom:max(6.5%,env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;
+  color:#f7f8fd;text-shadow:0 1px 7px #020309;font-size:clamp(12px,1.3vw,15px);font-weight:560;
+  letter-spacing:.055em;opacity:0;pointer-events:none;transform:translateX(-50%);
+}
+#intro-adl .gesto-adl svg{width:21px;height:18px;fill:none;stroke-width:1.6;stroke:var(--pink)}
+#intro-adl .gesto-adl svg:last-child{transform:scaleX(-1);stroke:var(--cyan)}
+#intro-adl .gesto-adl .dedo{display:none}
+@media(pointer:coarse),(max-width:700px){
+ #intro-adl .gesto-adl .dedo{display:inline}
+ #intro-adl .gesto-adl .mouse{display:none}
+}
+#intro-adl.en-curso .gesto-adl{animation:guia-adl 2.65s .35s both}
+@keyframes guia-adl{0%,100%{opacity:0}16%,78%{opacity:.91}}
+#intro-adl.arrastrando .gesto-adl{visibility:hidden}
 #intro-adl button {
   position:absolute;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));
   display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;
@@ -24,22 +51,23 @@
 }
 #intro-adl p::before,#intro-adl p::after{content:"";display:inline-block;background:var(--cyan);width:1.75em;height:2px;vertical-align:middle;margin:0 1em}
 #intro-adl p::after{background:var(--pink)}
-#intro-adl.en-curso p{animation:lema-adl 1.21s 2.34s both}
+#intro-adl.en-curso p{animation:lema-adl 2.37s 3.69s both}
 #intro-adl::after{content:"";position:absolute;bottom:0;left:0;width:var(--avance,0%);height:3px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
 @keyframes lema-adl{
   0%,100%{opacity:0;translate:0 5px}
   19%,86%{opacity:.94;translate:0 0}
 }
-@property --radio-portal{syntax:'<percentage>';inherits:false;initial-value:-15%}
+@property --radio-portal{syntax:'<percentage>';inherits:false;initial-value:-24%}
 @keyframes paso-adl{
-  from{--radio-portal:-15%;opacity:1}
+  from{--radio-portal:-24%;opacity:1}
+  48%{opacity:.97}
   to{--radio-portal:102%;opacity:0}
 }
 #intro-adl.salida{
-  mask-image:radial-gradient(ellipse farthest-corner,transparent var(--radio-portal),black calc(var(--radio-portal) + 14%));
-  animation:paso-adl .38s cubic-bezier(.38,.04,.74,.68) forwards;
+  mask-image:radial-gradient(circle farthest-corner,transparent var(--radio-portal),black calc(var(--radio-portal) + 23%));
+  animation:paso-adl .72s cubic-bezier(.52,.06,.36,1) forwards;
 }
-html.con-intro:not(.revelando) .hero :is(h1,.kicker,p,.ctas){animation-play-state:paused}
+html.con-intro:not(.revelando) .hero :is(h1,.kicker,p,.ctas,.tapa){animation-play-state:paused}
 html.con-intro #rock-toggle[hidden]{display:flex!important;visibility:hidden}
 html.revelando .hero :is(h1,.kicker,p,.ctas){animation-delay:0s}
 footer .ver-intro{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--cyan);font-weight:670;white-space:nowrap;margin-left:10px}
@@ -57,14 +85,15 @@ footer .ver-intro .ico{width:13px}
  #intro-adl #intro-sonido{left:max(9px,env(safe-area-inset-left))}
 }
 @media(max-width:295px){#intro-adl button svg{display:none}}
-/* El vídeo vertical lleva cielo extra. Ajustar por ancho mantiene intacta la marca. */
 @media (orientation:portrait){
- #intro-adl.vertical video{
-   top:50%;bottom:auto;height:auto;aspect-ratio:6/13;transform:translateY(-50%);
- }
  #intro-adl p{bottom:max(env(safe-area-inset-bottom),8%);font-size:clamp(11px,2.9vw,17px)}
 }
 @media(min-width:701px) and (max-aspect-ratio:2/3){
  #intro-adl button{top:4vw;padding-inline:3vw;font-size:3.5vw;min-height:11vw;border-radius:7vw}
  #intro-adl button svg,#intro-adl #intro-sonido svg{width:4vw;height:4vw}
+}
+
+#intro-adl.salida button{opacity:0;pointer-events:none;transition:opacity .19s}
+@media (prefers-reduced-motion:reduce){
+ #intro-adl .gesto-adl{display:none}
 }
