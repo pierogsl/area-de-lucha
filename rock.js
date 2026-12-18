@@ -22,28 +22,38 @@
 
   const icon = id => '<svg class="ico" aria-hidden="true"><use href="#' + id + '"/></svg>';
   const skip = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5 4v16l12-8z"/><path d="M19 5v14"/></svg>';
+  const speaker = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="cross" d="m16 10 5 5m-5 0 5-5"/></svg>';
   panel.innerHTML = `
-    <div class="rock-head">
-      <h2 id="rock-name">Rock nacional</h2>
-      <button type="button" class="rock-list" aria-expanded="false" aria-controls="rock-queue">
-        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h11M3 19h9M18 11l4 4-4 4"/></svg>
-        Lista · ${tracks.length}
-      </button>
-      <button type="button" class="rock-close" aria-label="Cerrar y detener la música">${icon('close')}</button>
-    </div>
-    <div class="rock-screen"></div>
-    <div class="rock-info">
-      <div class="rock-song" aria-live="polite" aria-atomic="true">
-        <strong></strong><span></span>
-        <a target="_blank" rel="noopener noreferrer">Abrir en YouTube ${icon('out')}</a>
-      </div>
-      <div class="rock-skip">
-        <button class="rock-prev" type="button" aria-label="Tema anterior">${skip}</button>
-        <button class="rock-next" type="button" aria-label="Tema siguiente">${skip}</button>
-      </div>
-    </div>
+    <ol id="rock-queue" aria-label="Temas de rock nacional" hidden></ol>
     <p class="rock-status" role="status" hidden></p>
-    <ol id="rock-queue" aria-label="Temas de rock nacional" hidden></ol>`;
+    <div class="rock-deck">
+      <div class="rock-screen"></div>
+      <div class="rock-dial">
+        <button type="button" class="rock-list" aria-expanded="false" aria-controls="rock-queue" aria-label="Lista de temas de rock nacional" title="Lista de temas">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h10M3 19h10M18 11l4 4-4 4"/></svg>
+          <span>Lista · ${tracks.length}</span>
+        </button>
+        <button type="button" class="rock-close" aria-label="Cerrar y detener la música" title="Cerrar y detener la música">${icon('close')}</button>
+        <div class="rock-song" aria-live="polite" aria-atomic="true">
+          <a target="_blank" rel="noopener noreferrer" title="Abrir en YouTube"><strong></strong>${icon('out')}</a>
+          <span></span>
+        </div>
+        <div class="rock-skip">
+          <button class="rock-prev" type="button" aria-label="Tema anterior" title="Tema anterior">${skip}</button>
+          <button class="rock-play" type="button">
+            ${icon('play')}<svg class="ico pause" aria-hidden="true" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14"/></svg>
+            <span><b></b><small></small></span>
+          </button>
+          <button class="rock-next" type="button" aria-label="Tema siguiente" title="Tema siguiente">${skip}</button>
+        </div>
+        <div class="rock-volume">
+          <button class="rock-mute" type="button">${speaker}</button>
+          <input type="range" min="0" max="100" step="1" aria-label="Volumen de la música">
+          <span aria-hidden="true"></span>
+          <small hidden>Volumen del dispositivo</small>
+        </div>
+      </div>
+    </div>`;
 
   const find = sel => panel.querySelector(sel);
   const screen = find('.rock-screen');
@@ -52,16 +62,34 @@
   const status = find('.rock-status');
   const song = find('.rock-song');
   const direct = find('.rock-song a');
+  const play = find('.rock-play');
+  const mute = find('.rock-mute');
+  const slider = find('.rock-volume input');
+  const level = find('.rock-volume span');
   const entry = 'adl-rock-v1';
-  let index = 0, from = 0, api, player, ready = false, pending = false;
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(entry));
-    const idx = tracks.findIndex(t => t.id === saved?.id);
-    if (idx >= 0) {
+  const initial = 20;
+  // Algunos teléfonos solo admiten variar el nivel con las teclas físicas.
+  const probe = document.createElement('audio');
+  probe.volume = 0.2;
+  const deviceVolume = Math.abs(probe.volume - 0.2) > 0.01;
+  slider.hidden = level.hidden = deviceVolume;
+  find('.rock-volume small').hidden = !deviceVolume;
+  let index = 0, from = 0, volume = initial, muted = false, mode = 'on';
+  let player, api, ready = false, changing = false, automatic = false;
+  let timer, pauseTimer, poll, lastChange = 0, playing = false;
+
+  function restore() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(entry));
+      const idx = tracks.findIndex(t => t.id === saved?.id);
+      if (idx < 0) return;
       index = idx;
-      if (Number.isFinite(saved.time) && saved.time > 0) from = Math.floor(saved.time);
-    }
-  } catch { /* El reproductor también funciona sin almacenamiento. */ }
+      from = Number.isFinite(saved.time) && saved.time > 0 ? Math.floor(saved.time) : 0;
+      if (Number.isInteger(saved.volume) && saved.volume > 0 && saved.volume <= 100) volume = saved.volume;
+      muted = saved.muted === true;
+      if (['on','off','paused','blocked'].includes(saved.mode)) mode = saved.mode;
+    } catch { /* Se puede escuchar sin almacenamiento de sesión. */ }
+  }
 
   const rows = tracks.map((track, i) => {
     const li = document.createElement('li');
@@ -87,9 +115,12 @@
   }
   function label() {
     const track = tracks[index];
+    direct.setAttribute('aria-label', 'Abrir ' + track.title + ' en YouTube');
     find('.rock-song strong').textContent = track.title;
-    find('.rock-song span').textContent = artist(track);
+    find('.rock-song > span').textContent = track.artist;
+    song.title = artist(track);
     direct.href = 'https://www.youtube.com/watch?v=' + track.id;
+    find('.rock-play small').textContent = track.title;
     rows.forEach((row, i) => i === index ? row.setAttribute('aria-current','true') : row.removeAttribute('aria-current'));
     const frame = screen.querySelector('iframe');
     if (frame) frame.title = track.title + ' · ' + artist(track) + ' en YouTube';
@@ -103,18 +134,73 @@
     queue.hidden = !open;
     list.setAttribute('aria-expanded', String(open));
     if (open) centerRow();
+    gap();
   }
   function save() {
     try {
-      if (ready && player && !pending) {
-        const t = player.getCurrentTime(), total = player.getDuration();
-        if (Number.isFinite(t)) from = t > 0 && t < total - 2 ? Math.floor(t) : 0;
+      if (ready && !changing && player.getDuration() > 0) {
+        const t = player.getCurrentTime();
+        if (Number.isFinite(t) && (t > 0 || playing)) from = t < player.getDuration()-2 ? Math.floor(t) : 0;
       }
-      sessionStorage.setItem(entry, JSON.stringify({id:tracks[index].id, time:from}));
-    } catch { /* No depender de cookies ni de permisos de almacenamiento. */ }
+      sessionStorage.setItem(entry, JSON.stringify({id:tracks[index].id, time:from, mode, volume, muted}));
+    } catch { /* No depender del almacenamiento. */ }
+  }
+  function button(btn, name) {
+    btn.setAttribute('aria-label', name);
+    btn.title = name;
+  }
+  function volumeUI() {
+    const value = muted ? 0 : volume;
+    slider.title = 'Volumen · ' + value + ' %';
+    slider.value = String(value);
+    slider.setAttribute('aria-valuetext', value + ' %');
+    slider.style.setProperty('--level',value+'%');
+    level.textContent = value+'%';
+    mute.classList.toggle('silent',muted);
+    button(mute,muted ? 'Activar sonido' : 'Silenciar música');
+  }
+  function applyVolume() {
+    if (!ready) return;
+    lastChange = performance.now();
+    if (!deviceVolume) player.setVolume(volume);
+    if (muted) player.mute();
+    else player.unMute();
+  }
+  function setVolume(value) {
+    muted = value === 0;
+    if (!muted) volume = value;
+    volumeUI();
+    applyVolume();
+    save();
+  }
+  // YouTube no emite un evento de volumen. Reflejar los cambios de sus controles nativos.
+  function syncVolume() {
+    if (!ready || !playing || document.hidden || performance.now()-lastChange < 1200) return;
+    const value = deviceVolume ? volume : Math.round(player.getVolume());
+    if (!(value >= 0 && value <= 100)) return;
+    const silent = player.isMuted() || value === 0;
+    if ((value === volume || value === 0) && silent === muted) return;
+    if (value) volume = value;
+    muted = silent;
+    volumeUI();
+    save();
+  }
+  function gap() {
+    document.documentElement.style.setProperty('--rock-gap', panel.hidden ? '0px' : panel.offsetHeight + 24 + 'px');
+  }
+  function paint() {
+    const active = mode === 'on';
+    panel.classList.toggle('compact', !active && !panel.classList.contains('manual'));
+    panel.classList.toggle('active', active);
+    panel.classList.toggle('sounding', playing);
+    toggle.classList.toggle('is-playing', playing);
+    toggle.setAttribute('aria-expanded', String(!panel.hidden));
+    button(toggle, active ? 'Pausar rock nacional' : 'Escuchar rock nacional');
+    button(play, active ? 'Pausar música' : 'Reproducir música');
+    find('.rock-play b').textContent = mode === 'blocked' ? 'Activar rock' : 'Reanudar';
+    gap();
   }
 
-  // Se solicita la API al abrir. Si falla el script, se conservan el iframe y los controles manuales.
   function youtube() {
     if (window.YT?.Player) return Promise.resolve(window.YT);
     if (!api) api = new Promise((resolve, reject) => {
@@ -123,31 +209,122 @@
       const script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
       script.referrerPolicy = 'strict-origin-when-cross-origin';
-      script.onerror = reject;
+      script.onerror = () => { api = null; reject(); };
       document.head.append(script);
     });
     return api;
   }
-  function clearPlayer() {
-    const current = player;
+  function dispose() {
+    clearTimeout(timer);
+    clearTimeout(pauseTimer);
+    clearInterval(poll);
+    const old = player;
     player = null;
-    ready = pending = false;
-    panel.classList.remove('is-playing');
-    toggle.classList.remove('is-playing');
-    if (current?.destroy) current.destroy();
+    ready = changing = playing = false;
     screen.replaceChildren();
+    old?.destroy?.();
+  }
+  function pause(remove = false) {
+    clearTimeout(timer);
+    clearTimeout(pauseTimer);
+    mode = 'paused';
+    save();
+    playing = false;
+    if (remove || !ready || changing) dispose();
+    else player.pauseVideo();
+    panel.classList.remove('manual');
+    notify();
+    paint();
+  }
+  function close(restoreFocus = false) {
+    mode = 'off';
+    save();
+    dispose();
+    panel.hidden = true;
+    panel.classList.remove('manual');
+    showList(false);
+    paint();
+    if (restoreFocus) toggle.focus({preventScroll:true});
+  }
+  function blocked() {
+    if (mode !== 'on' || playing) return;
+    clearTimeout(timer);
+    mode = 'blocked';
+    if (!automatic) {
+      panel.classList.add('manual');
+      notify('Tocá ▶ en el video de YouTube.');
+    }
+    save();
+    paint();
   }
   function failed() {
-    pending = false;
-    notify('No se pudo reproducir este tema acá. Abrilo en YouTube o pasá al siguiente.');
+    if (panel.hidden) return;
+    save();
+    dispose();
+    mode = 'paused';
+    panel.classList.add('manual');
+    notify('No cargó el tema. Reintentá, elegí otro o tocá el título para abrir YouTube.');
+    paint();
+    save();
   }
-  function mount(autoplay) {
-    clearPlayer();
-    notify();
+  function visible() {
+    if (document.hidden || panel.hidden || document.querySelector('dialog[open]')) return false;
+    const b = screen.getBoundingClientRect();
+    const width = Math.min(b.right,innerWidth) - Math.max(b.left,0);
+    const height = Math.min(b.bottom,innerHeight) - Math.max(b.top,document.querySelector('.header').offsetHeight);
+    return b.width >= 200 && b.height >= 200 && width * height > b.width * b.height / 2;
+  }
+  function run() {
+    if (mode !== 'on') return;
+    if (!visible() || (automatic && document.querySelector('#menu.open'))) {
+      blocked();
+      return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!playing && mode === 'on') {
+        player.pauseVideo();
+        blocked();
+      }
+    }, 9000);
+    // Nunca pedir autoplay en la URL. Primero se aplica el volumen elegido.
+    applyVolume();
+    if (changing) player.loadVideoById(tracks[index].id,from);
+    else player.playVideo();
+  }
+  function stateChange(state) {
+    const states = window.YT.PlayerState;
+    clearTimeout(pauseTimer);
+    if (state === states.PLAYING) {
+      if ((mode !== 'on' && !panel.classList.contains('manual')) || document.querySelector('dialog[open]')) {
+        player.pauseVideo();
+        return;
+      }
+      clearTimeout(timer);
+      automatic = changing = false;
+      playing = true;
+      mode = 'on';
+      panel.classList.remove('manual');
+      notify();
+      paint();
+      save();
+    } else if (state === states.PAUSED && playing) {
+      // Dejar que YouTube termine un salto dentro del tema antes de compactar.
+      pauseTimer = setTimeout(() => {
+        if (ready && playing && player.getPlayerState() === states.PAUSED) pause();
+      }, 450);
+    } else if (state === states.ENDED && playing && !changing) {
+      from = 0;
+      if (index < tracks.length-1 && visible()) select(index+1,true);
+      else pause(true);
+    }
+  }
+  function mount() {
+    dispose();
     const frame = document.createElement('iframe');
     const url = new URL('https://www.youtube-nocookie.com/embed/' + tracks[index].id);
     url.search = new URLSearchParams({
-      autoplay:autoplay ? '1' : '0', playsinline:'1', rel:'0', controls:'1', enablejsapi:'1', origin:location.origin
+      autoplay:'0', playsinline:'1', rel:'0', controls:'1', enablejsapi:'1', origin:location.origin
     });
     if (from) url.searchParams.set('start',String(from));
     frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -156,72 +333,59 @@
     frame.title = tracks[index].title + ' · ' + artist(tracks[index]) + ' en YouTube';
     frame.src = url.href;
     screen.replaceChildren(frame);
+    timer = setTimeout(failed, 14000);
     youtube().then(YT => {
       if (!screen.contains(frame)) return;
       player = new YT.Player(frame, {events:{
-        onReady() { if (screen.contains(frame)) ready = true; },
-        onStateChange(e) {
+        onReady() {
           if (!screen.contains(frame)) return;
-          const playing = e.data === YT.PlayerState.PLAYING;
-          toggle.classList.toggle('is-playing', playing);
-          panel.classList.toggle('is-playing', playing);
-          if (playing) { pending = false; notify(); }
-          if (e.data === YT.PlayerState.ENDED && !pending && index < tracks.length - 1 && !document.hidden) select(index + 1);
+          ready = true;
+          clearTimeout(timer);
+          poll = setInterval(syncVolume, 600);
+          run();
         },
-        onAutoplayBlocked() {
-          if (screen.contains(frame)) notify('Tocá el botón de reproducción de YouTube para escuchar.');
-        },
+        onStateChange(e) { if (screen.contains(frame)) stateChange(e.data); },
+        onAutoplayBlocked() { if (screen.contains(frame)) blocked(); },
         onError() { if (screen.contains(frame)) failed(); }
       }});
-    }).catch(() => {
-      if (screen.contains(frame)) notify('Usá las flechas para pasar de tema.');
-    });
+    }).catch(() => { if (screen.contains(frame)) failed(); });
   }
-  function select(i) {
+  function startTrack(auto = false) {
+    automatic = auto;
+    panel.hidden = false;
+    panel.classList.remove('manual');
+    mode = 'on';
+    notify();
+    label();
+    paint();
+    if (ready) run();
+    else mount();
+  }
+  function select(i, auto = false) {
     index = (i + tracks.length) % tracks.length;
     from = 0;
-    label();
-    notify();
-    toggle.classList.remove('is-playing');
-    panel.classList.remove('is-playing');
-    if (ready && player?.loadVideoById) {
-      pending = true;
-      player.loadVideoById(tracks[index].id);
-    } else mount(true);
+    playing = false;
+    changing = true;
+    startTrack(auto);
   }
-  function gap() {
-    document.documentElement.style.setProperty('--rock-gap', panel.hidden ? '0px' : panel.offsetHeight + 20 + 'px');
+  function togglePlayback() {
+    if (mode === 'on') pause();
+    else startTrack();
   }
-  function open(autoplay) {
-    panel.hidden = false;
-    toggle.setAttribute('aria-expanded','true');
-    toggle.setAttribute('aria-label','Cerrar y detener el rock nacional');
-    label();
-    gap();
-    if (autoplay) panel.focus({preventScroll:true});
-    mount(autoplay);
-  }
-  function close(restore = false) {
-    if (panel.hidden) return;
-    save();
-    clearPlayer();
-    panel.hidden = true;
-    showList(false);
-    gap();
-    toggle.setAttribute('aria-expanded','false');
-    toggle.setAttribute('aria-label','Escuchar rock nacional');
-    if (restore) toggle.focus({preventScroll:true});
-  }
-  toggle.addEventListener('click', () => panel.hidden ? open(true) : close());
+  toggle.addEventListener('click', togglePlayback);
+  play.addEventListener('click', togglePlayback);
+  slider.addEventListener('input', () => setVolume(slider.valueAsNumber));
+  mute.addEventListener('click', () => setVolume(muted ? volume : 0));
   find('.rock-close').addEventListener('click', () => close(true));
   find('.rock-prev').addEventListener('click', () => select(index-1));
   find('.rock-next').addEventListener('click', () => select(index+1));
   list.addEventListener('click', () => showList(queue.hidden));
   document.addEventListener('keydown', e => {
-    if (panel.hidden || e.key !== 'Escape' || document.fullscreenElement) return;
+    if (panel.hidden || e.key !== 'Escape' || document.fullscreenElement ||
+        document.querySelector('dialog[open], #menu.open')) return;
     if (!queue.hidden) { showList(false); list.focus({preventScroll:true}); }
     else close(true);
-  });
+  }, true);
   let start;
   song.addEventListener('touchstart', e => {
     start = e.touches.length === 1 && !e.target.closest('a') ? e.touches[0] : null;
@@ -237,20 +401,44 @@
   if ('ResizeObserver' in window) new ResizeObserver(gap).observe(panel);
   else window.addEventListener('resize',gap);
 
-  // Un único audio cuando se abre un programa, una cobertura o un Short.
-  document.addEventListener('click', e => {
-    if (!panel.hidden && e.target.closest('a.watch, a.chapter-hit, a.short-link, .rock-song a, .ig-ver, .ig-autor, .ig-mas a')) close();
-  }, true);
-  document.getElementById('player')?.addEventListener('beforetoggle',e => {
-    if (e.newState === 'open') close();
-  });
-  window.addEventListener('pagehide', () => close());
-  toggle.hidden = false;
-  function openLink() {
-    if (location.hash !== '#rock' || !panel.hidden) return;
-    index = from = 0;
-    open(false);
+  function interrupt() {
+    if (panel.hidden) return;
+    showList(false);
+    if (mode === 'on' || !panel.classList.contains('compact')) pause(true);
   }
-  window.addEventListener('hashchange',openLink);
-  openLink();
+  document.addEventListener('click', e => {
+    if (e.target.closest('a.watch, a.chapter-hit, .marks a, a.short-link, .rock-song a, .ig-ver, .ig-autor, .ig-mas a')) interrupt();
+  }, true);
+  document.querySelectorAll('#player,#ig-viewer').forEach(dialog => {
+    dialog.addEventListener('beforetoggle', e => { if (e.newState === 'open') interrupt(); });
+  });
+  const menu = document.getElementById('menu');
+  new MutationObserver(() => {
+    if (!menu.classList.contains('open') || panel.hidden) return;
+    showList(false);
+    if (menu.getBoundingClientRect().bottom > panel.getBoundingClientRect().top) interrupt();
+  }).observe(menu,{attributes:true,attributeFilter:['class']});
+
+  // No arrancar en una pestaña sin foco visual. Al volver, respetar pausa y cierre.
+  function begin() {
+    restore();
+    label();
+    volumeUI();
+    panel.hidden = mode === 'off';
+    showList(false);
+    if (mode === 'on' && deviceVolume) mode = 'blocked';
+    if (mode === 'on' && !document.hidden) startTrack(true);
+    else paint();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+    else if (mode === 'on' && !screen.firstElementChild) startTrack(true);
+  });
+  window.addEventListener('pagehide', () => { save(); dispose(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) begin(); });
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#rock' && mode !== 'on') startTrack();
+  });
+  toggle.hidden = false;
+  begin();
 })();
