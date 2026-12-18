@@ -79,6 +79,9 @@
   slider.hidden = level.hidden = deviceVolume;
   find('.rock-volume small').hidden = !deviceVolume;
   let index = 0, from = 0, volume = initial, muted = false, mode = 'on';
+  // En el acceso a los originales, el visitante elige qué escuchar primero.
+  // No persistir esta espera como preferencia para otras visitas.
+  let waitingForRock = location.hash === '#desde-instagram' || document.documentElement.dataset.entradaIg === '1';
   let player, api, ready = false, changing = false, automatic = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
@@ -141,6 +144,7 @@
     gap();
   }
   function save() {
+    if (waitingForRock) return;
     try {
       if (ready && !changing && player.getDuration() > 0) {
         const t = player.getCurrentTime();
@@ -364,6 +368,7 @@
     }).catch(() => { if (screen.contains(frame)) failed(); });
   }
   function startTrack(auto = false) {
+    waitingForRock = false;
     automatic = auto;
     panel.hidden = false;
     panel.classList.remove('manual');
@@ -435,6 +440,7 @@
   // No arrancar en una pestaña sin foco visual. Al volver, respetar pausa y cierre.
   function begin() {
     restore();
+    if (waitingForRock) mode = 'off';
     const choice=document.documentElement.dataset.audioInicio;
     delete document.documentElement.dataset.audioInicio;
     if (choice==='silencio' && (mode==='on' || mode==='blocked')) {
