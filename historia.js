@@ -6,7 +6,7 @@
   let active = -1, pending = false;
   function update(){
     pending = false;
-    const mark = document.querySelector('.header').offsetHeight + bar.offsetHeight + Math.min(180,innerHeight*.20);
+    const mark = document.querySelector('.header').offsetHeight + (getComputedStyle(bar).position==='sticky' ? bar.offsetHeight : 0) + Math.min(180,innerHeight*.20);
     const next = steps.reduce((current,el,n)=>el.getBoundingClientRect().top<=mark?n:current,0);
     if(next===active) return;
     active = next;

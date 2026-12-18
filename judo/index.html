@@ -13,7 +13,7 @@
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=2">
 <link rel="stylesheet" href="/tatami.css?v=4">
-<link rel="stylesheet" href="/rock.css?v=2">
+<link rel="stylesheet" href="/rock.css?v=3">
 <link rel="stylesheet" href="/historia.css?v=4">
 <link rel="stylesheet" href="/reels.css?v=2">
 <meta property="og:type" content="article">
@@ -26,10 +26,12 @@
 <meta property="og:image:alt" content="Ilustración de dos judocas durante una proyección sobre un fondo de tinta roja.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Historia del judo, de Tokio a la Argentina","description":"De las primeras clases de Jigoro Kano en un templo a la medalla de oro de Paula Pareto. Seis momentos de la historia del judo con una mirada argentina.","image":"https://www.areadelucha.com/assets/judo.webp","inLanguage":"es-AR","datePublished":"2026-12-17","author":{"@type":"Organization","name":"Área de Lucha","url":"https://www.areadelucha.com/"},"mainEntityOfPage":"https://www.areadelucha.com/judo/","citation":["https://ijf.org/page/history-and-culture/39/the-synthesis-5","https://www.federacionformosajudo.com/historia-del-judo/","https://www.judoargentina.org/quienes-somos","https://ijf.org/page/history-and-culture/3/kano-and-the-begining-of-the-judo-movement","https://ijf.org/news/tokyo-1964-the-first-chapter","https://www.ijf.org/news/show/the-golden-girls","https://www.ijf.org/country/arg/results?year=1980","https://www.coarg.org.ar/consejo-ejecutivo/item/13825-paula-pareto"]}</script>
-<script defer src="/canal.js?v=4"></script>
-<script defer src="/rock.js?v=3"></script>
+<link rel="stylesheet" href="/movil.css?v=1">
+<script defer src="/movil.js?v=1"></script>
+<script defer src="/canal.js?v=5"></script>
+<script defer src="/rock.js?v=5"></script>
 <script defer src="/reels.js?v=2"></script>
-<script defer src="/historia.js?v=2"></script>
+<script defer src="/historia.js?v=3"></script>
 </head>
 <body class="chronicle judo">
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -69,12 +71,19 @@
   </div>
   <div class="reading" aria-hidden="true"></div>
 </header>
+<div class="atajos" role="navigation" aria-label="Accesos rápidos">
+  <a href="/#inicio" data-zona="inicio"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+  <a href="#inicio" data-zona="historias" aria-current="location"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 6c-3-2-6-2.5-10-1.5v14c4-1 7-.5 10 1.5 3-2 6-2.5 10-1.5v-14C18 3.5 15 4 12 6Zm0 0v14"/></svg>Historias</a>
+  <a href="/#programas" data-zona="programas"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="4"/><path fill="currentColor" stroke="none" d="M10 8.4v7.2l6-3.6z"/></svg>Videos</a>
+  <a href="#reels" data-zona="reels"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="4"/><path d="M4 8h16M8 2l3 6m3-6 3 6"/><path fill="currentColor" stroke="none" d="M10 11v7l6-3.5z"/></svg>Reels</a>
+  <a href="/#equipo" data-zona="equipo"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.3 3.3 0 0 1 0 6.5M18 14c2 .6 4 2 4 5v1"/></svg>Equipo</a>
+</div>
 <aside id="rock" aria-label="Reproductor de rock nacional" tabindex="-1" hidden></aside>
 <main id="contenido">
   <article id="inicio" aria-labelledby="principal">
     <header class="hero cover">
       <picture class="tapa">
-        <source media="(max-width: 700px)" srcset="/assets/judo-m.webp">
+        <source media="(max-width: 700px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/judo-m.webp">
         <img src="/assets/judo.webp" alt="Ilustración de dos judocas durante una proyección sobre un fondo de tinta roja." width="1672" height="940" fetchpriority="high">
       </picture>
       <div class="wrap">
@@ -270,7 +279,7 @@
     <h2>Seguí leyendo</h2>
 
     <a class="feature bjj" href="/bjj/">
-      <picture><source media="(max-width: 900px)" srcset="/assets/bjj-m.webp?v=4"><img src="/assets/bjj.webp?v=4" width="1354" height="1682" decoding="async" alt=""></picture>
+      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/bjj-m.webp?v=4"><img src="/assets/bjj.webp?v=4" width="1354" height="1682" decoding="async" alt=""></picture>
       <div><span>Historia del</span><strong>BJJ</strong></div>
       <svg class="ico" aria-hidden="true"><use href="#out"/></svg>
     </a>

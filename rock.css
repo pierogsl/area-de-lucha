@@ -151,21 +151,6 @@ body{padding-bottom:var(--rock-gap,0px)}
  #rock:has(#rock-queue:not([hidden])){max-height:calc(100dvh - var(--edge) - 6px);z-index:11;overflow:auto}
  #rock-queue{max-height:clamp(55px,100dvh - 222px,165px)}
 }
-/* En teléfonos bajos, dar espacio a los accesos de portada sobre la bandeja. */
-@media(max-width:700px) and (orientation:portrait){
- #rock.sounding ~ main #inicio{
-   --foto:clamp(84px,100svh - 453px - min(26vw,145px) - env(safe-area-inset-bottom),min(55vw,268px));
- }
- #rock.sounding ~ main #inicio .wrap{padding-top:var(--foto)}
- #rock.sounding ~ main #inicio .tapa{height:min(95vw,var(--foto) + 39vw,485px)}
-}
-@media(max-width:700px) and (orientation:portrait) and (max-height:655px){
- #rock.sounding ~ main #inicio{--foto:clamp(62px,100svh - 412px - 26vw - env(safe-area-inset-bottom),52vw)}
- #rock.sounding ~ main #inicio h1{margin:8px 0 9px}
- #rock.sounding ~ main #inicio .kicker{text-shadow:0 1px 3px #000,0 0 10px #000}
- #rock.sounding ~ main #inicio .ctas{margin-top:11px}
- #rock.sounding ~ main #inicio p{font-size:15px}
-}
 @media(forced-colors:active){.rock-volume input{appearance:auto}}
 @media(prefers-reduced-motion:no-preference){
  @keyframes pulso-rock{from{transform:scaleY(.35)}to{transform:scaleY(1)}}

@@ -6,7 +6,7 @@
   const menu = $('#menu'), menuBtn = $('.hamb'), navLinks = $$('a[href^="#"]', menu);
   const navSections = navLinks.map(link => $(link.hash));
   const header = $('.header');
-  const small = matchMedia('(max-width: 895px)');
+  const small = matchMedia('(max-width: 895px), (max-width: 1366px) and (max-aspect-ratio: 2/3)');
 
   function toggleMenu(open) {
     menu.classList.toggle('open', open);

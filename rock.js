@@ -189,6 +189,8 @@
     volumeUI();
     save();
   }
+  const small = matchMedia('(max-width: 895px), (max-width: 1366px) and (max-aspect-ratio: 2/3)');
+  small.addEventListener('change',paint);
   function gap() {
     document.documentElement.style.setProperty('--rock-gap', panel.hidden ? '0px' : panel.offsetHeight + 24 + 'px');
   }
@@ -197,6 +199,9 @@
     panel.classList.toggle('compact', !active && !panel.classList.contains('manual'));
     panel.classList.toggle('active', active);
     panel.classList.toggle('sounding', playing);
+    // Al pausar o si el navegador bloquea el sonido, el botón superior permite reanudar.
+    // El video de YouTube permanece visible siempre que se reproduce.
+    if (mode !== 'off') panel.hidden = small.matches && panel.classList.contains('compact');
     toggle.classList.toggle('is-playing', playing);
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     button(toggle, active ? 'Pausar rock nacional' : 'Escuchar rock nacional');
