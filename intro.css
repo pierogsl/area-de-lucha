@@ -47,3 +47,17 @@ footer .ver-intro:hover{text-decoration:underline}
 footer .ver-intro .ico{width:13px}
 @media (max-height:400px){#intro-adl p{bottom:7px}}
 @media (prefers-reduced-motion:reduce){#intro-adl.en-curso p{opacity:1}}
+
+#intro-adl #intro-sonido{right:auto;left:max(18px,env(safe-area-inset-left));border-color:#3bd4ed91;color:#b9f6ff}
+#intro-adl #intro-sonido svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#intro-sonido.activo .cruz,#intro-sonido:not(.activo) .ondas{display:none}
+#intro-adl #intro-sonido.activo{border-color:#ffffff45;color:#fff}
+@media(max-width:370px){
+ #intro-adl button{padding-inline:10px;gap:6px;font-size:13px;right:max(9px,env(safe-area-inset-right))}
+ #intro-adl #intro-sonido{left:max(9px,env(safe-area-inset-left))}
+}
+@media(max-width:295px){#intro-adl button svg{display:none}}
+@media(min-width:701px) and (max-aspect-ratio:2/3){
+ #intro-adl button{top:4vw;padding-inline:3vw;font-size:3.5vw;min-height:11vw;border-radius:7vw}
+ #intro-adl button svg,#intro-adl #intro-sonido svg{width:4vw;height:4vw}
+}

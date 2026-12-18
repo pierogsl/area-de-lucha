@@ -431,6 +431,15 @@
   // No arrancar en una pestaña sin foco visual. Al volver, respetar pausa y cierre.
   function begin() {
     restore();
+    const choice=document.documentElement.dataset.audioInicio;
+    delete document.documentElement.dataset.audioInicio;
+    if (choice==='silencio' && (mode==='on' || mode==='blocked')) {
+      mode='paused';
+      save();
+    } else if (choice==='sonido' && mode==='blocked' && !muted) {
+      // Solo reintentar si el bloqueo fue del navegador. Respetar pausa y cierre.
+      mode='on';
+    }
     label();
     volumeUI();
     panel.hidden = mode === 'off';
