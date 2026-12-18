@@ -1,4 +1,4 @@
-/* Horizonte · apertura de la portada */
+/* Universo · apertura de la portada */
 #intro-adl {
   position:fixed;inset:0;z-index:40;isolation:isolate;overflow:hidden;
   display:grid;place-items:center;background:#000;cursor:pointer;
@@ -24,7 +24,7 @@
 }
 #intro-adl p::before,#intro-adl p::after{content:"";display:inline-block;background:var(--cyan);width:1.75em;height:2px;vertical-align:middle;margin:0 1em}
 #intro-adl p::after{background:var(--pink)}
-#intro-adl.en-curso p{animation:lema-adl 1.85s .38s both}
+#intro-adl.en-curso p{animation:lema-adl 1.21s 2.34s both}
 #intro-adl::after{content:"";position:absolute;bottom:0;left:0;width:var(--avance,0%);height:3px;background:linear-gradient(90deg,var(--cyan),var(--pink))}
 @keyframes lema-adl{
   0%,100%{opacity:0;translate:0 5px}
@@ -37,7 +37,7 @@
 }
 #intro-adl.salida{
   mask-image:radial-gradient(ellipse farthest-corner,transparent var(--radio-portal),black calc(var(--radio-portal) + 14%));
-  animation:paso-adl .36s cubic-bezier(.38,.04,.74,.68) forwards;
+  animation:paso-adl .38s cubic-bezier(.38,.04,.74,.68) forwards;
 }
 html.con-intro:not(.revelando) .hero :is(h1,.kicker,p,.ctas){animation-play-state:paused}
 html.con-intro #rock-toggle[hidden]{display:flex!important;visibility:hidden}
@@ -57,8 +57,12 @@ footer .ver-intro .ico{width:13px}
  #intro-adl #intro-sonido{left:max(9px,env(safe-area-inset-left))}
 }
 @media(max-width:295px){#intro-adl button svg{display:none}}
+/* El vídeo vertical lleva cielo extra. Ajustar por ancho mantiene intacta la marca. */
 @media (orientation:portrait){
- #intro-adl p{bottom:max(env(safe-area-inset-bottom),calc((100% - 125vw)/4),4%);font-size:clamp(11px,2.9vw,17px)}
+ #intro-adl.vertical video{
+   top:50%;bottom:auto;height:auto;aspect-ratio:6/13;transform:translateY(-50%);
+ }
+ #intro-adl p{bottom:max(env(safe-area-inset-bottom),8%);font-size:clamp(11px,2.9vw,17px)}
 }
 @media(min-width:701px) and (max-aspect-ratio:2/3){
  #intro-adl button{top:4vw;padding-inline:3vw;font-size:3.5vw;min-height:11vw;border-radius:7vw}

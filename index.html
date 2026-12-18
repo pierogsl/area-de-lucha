@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/tatami.css?v=4">
 <link rel="stylesheet" href="/rock.css?v=3">
 <link rel="stylesheet" href="/reels.css?v=2">
-<link rel="stylesheet" href="/intro.css?v=3">
+<link rel="stylesheet" href="/intro.css?v=4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Área de Lucha">
 <meta property="og:locale" content="es_AR">
@@ -38,7 +38,7 @@
 <body>
 <div id="intro-adl" hidden>
   <video width="1280" height="720" preload="none" muted playsinline disablepictureinpicture aria-hidden="true"
-    data-portada="/assets/horizonte-inicio.webp?v=3" data-movil="/assets/horizonte-m.mp4?v=3" data-video-adl="/assets/horizonte.mp4?v=3"></video>
+    data-portada="/assets/horizonte-inicio.webp?v=4" data-portada-movil="/assets/universo-vertical.webp?v=4" data-movil="/assets/horizonte-m.mp4?v=4" data-video-adl="/assets/horizonte.mp4?v=4"></video>
   <p aria-hidden="true">Domina tu destino</p>
   <button type="button" id="intro-sonido" aria-label="Activar sonido">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="ondas" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="cruz" d="m16 10 5 5m-5 0 5-5"/></svg>
@@ -59,7 +59,7 @@
     url.searchParams.delete('intro');
     try { history.replaceState(history.state,'',url); } catch {}
   }
-  const key = 'adl-horizonte-v3';
+  const key = 'adl-horizonte-v4';
   const connection = navigator.connection;
   const slow = connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType);
   if (location.hash || document.hidden || !video.canPlayType('video/mp4')) return;
@@ -106,8 +106,9 @@
   }
   function tick() {
     if (finished) return;
-    intro.style.setProperty('--avance', Math.min(100,100*video.currentTime/2.6)+'%');
-    if (video.currentTime>=2.30) reveal();
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 3.8;
+    intro.style.setProperty('--avance', Math.min(100,100*video.currentTime/duration)+'%');
+    if (video.currentTime >= duration - .38) reveal();
     if (!leaving) raf=requestAnimationFrame(tick);
   }
   function setSound(on) {
@@ -145,7 +146,7 @@
     intro.classList.remove('salida','en-curso');
     intro.style.setProperty('--avance','0%');
     video.currentTime=0;
-    deadline=setTimeout(finish,4100);
+    deadline=setTimeout(finish,5300);
     play(true);
     if (!video.paused && video.readyState>=2) running();
   });
@@ -173,11 +174,13 @@
   }
   listen(video,'playing',running);
   startTimer=setTimeout(finish,explicit?2400:1050);
-  deadline=setTimeout(finish,explicit?5200:3600);
+  deadline=setTimeout(finish,explicit?6500:5100);
   root.classList.add('con-intro');
   intro.hidden=false;
-  video.poster=video.dataset.portada;
-  video.src=matchMedia('(orientation: portrait)').matches ? video.dataset.movil : video.dataset.videoAdl;
+  const portrait=matchMedia('(orientation: portrait)').matches;
+  intro.classList.toggle('vertical',portrait);
+  video.poster=portrait ? video.dataset.portadaMovil : video.dataset.portada;
+  video.src=portrait ? video.dataset.movil : video.dataset.videoAdl;
   play(!quiet);
 })();
 </script>
