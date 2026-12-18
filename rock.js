@@ -239,7 +239,7 @@
 
   // Un único audio cuando se abre un programa, una cobertura o un Short.
   document.addEventListener('click', e => {
-    if (!panel.hidden && e.target.closest('a.watch, a.chapter-hit, a.short-link, .rock-song a')) close();
+    if (!panel.hidden && e.target.closest('a.watch, a.chapter-hit, a.short-link, .rock-song a, .ig-ver, .ig-autor, .ig-mas a')) close();
   }, true);
   document.getElementById('player')?.addEventListener('beforetoggle',e => {
     if (e.newState === 'open') close();
