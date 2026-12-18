@@ -13,6 +13,7 @@
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=2">
 <link rel="stylesheet" href="/tatami.css?v=4">
+<link rel="stylesheet" href="/rock.css?v=1">
 <link rel="stylesheet" href="/historia.css?v=4">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Área de Lucha">
@@ -25,6 +26,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Historia del judo, de Tokio a la Argentina","description":"De las primeras clases de Jigoro Kano en un templo a la medalla de oro de Paula Pareto. Seis momentos de la historia del judo con una mirada argentina.","image":"https://www.areadelucha.com/assets/judo.webp","inLanguage":"es-AR","datePublished":"2026-12-17","author":{"@type":"Organization","name":"Área de Lucha","url":"https://www.areadelucha.com/"},"mainEntityOfPage":"https://www.areadelucha.com/judo/","citation":["https://ijf.org/page/history-and-culture/39/the-synthesis-5","https://www.federacionformosajudo.com/historia-del-judo/","https://www.judoargentina.org/quienes-somos","https://ijf.org/page/history-and-culture/3/kano-and-the-begining-of-the-judo-movement","https://ijf.org/news/tokyo-1964-the-first-chapter","https://www.ijf.org/news/show/the-golden-girls","https://www.ijf.org/country/arg/results?year=1980","https://www.coarg.org.ar/consejo-ejecutivo/item/13825-paula-pareto"]}</script>
 <script defer src="/canal.js?v=4"></script>
+<script defer src="/rock.js?v=1"></script>
 <script defer src="/historia.js?v=2"></script>
 </head>
 <body class="chronicle judo">
@@ -52,6 +54,10 @@
       <a href="/#contacto">Contacto</a>
     </nav>
     <div class="social">
+      <button class="rock-toggle" id="rock-toggle" type="button" hidden aria-controls="rock" aria-expanded="false" aria-label="Escuchar rock nacional">
+        <span class="rock-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>Rock<span class="rock-full"> nacional</span></span>
+      </button>
       <a href="https://www.instagram.com/areadelucha/" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#ig"/></svg></a>
       <a href="https://kick.com/areadelucha" aria-label="Kick" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#kick"/></svg></a>
       <a class="button subscribe" href="https://www.youtube.com/@areadelucha?sub_confirmation=1" aria-label="Suscribite en YouTube" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#yt"/></svg> Suscribite</a>
@@ -60,6 +66,7 @@
   </div>
   <div class="reading" aria-hidden="true"></div>
 </header>
+<aside id="rock" aria-label="Reproductor de rock nacional" tabindex="-1" hidden></aside>
 <main id="contenido">
   <article id="inicio" aria-labelledby="principal">
     <header class="hero cover">
