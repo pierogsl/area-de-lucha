@@ -10,14 +10,15 @@
 }
 #intro-adl.arrastrando{cursor:grabbing}
 #intro-adl video{
-  position:absolute;top:50%;left:50%;width:min(100%,185vh);
+  position:absolute;top:50%;left:50%;width:min(106%,190vh);
   height:auto;aspect-ratio:16/9;object-fit:contain;pointer-events:none;
   transform:translate3d(-50%,-50%,0) var(--orbita,rotate(0deg));
-  mask-image:linear-gradient(to right,transparent,#000 10% 90%,transparent),
-             linear-gradient(to bottom,transparent,#000 12% 88%,transparent);
-  -webkit-mask-composite:source-in;mask-composite:intersect;
+  /* Todo el perímetro se funde en el mismo cielo, incluso al girar la cámara. */
+  --borde-orbital:radial-gradient(ellipse closest-side at center,#000 58%,#000f 62%,#000d 72%,#0007 83%,#0002 93%,transparent 99.5%);
+  -webkit-mask-image:var(--borde-orbital);
+  mask-image:var(--borde-orbital);
 }
-#intro-adl.vertical video{width:min(100%,105vh);aspect-ratio:6/13}
+#intro-adl.vertical video{width:min(106%,105vh);aspect-ratio:6/13}
 #intro-adl button,#intro-adl p,#intro-adl .gesto-adl{z-index:1}
 #intro-adl .gesto-adl{
   position:absolute;left:50%;bottom:max(6.5%,env(safe-area-inset-bottom));
@@ -93,6 +94,7 @@ footer .ver-intro .ico{width:13px}
  #intro-adl button svg,#intro-adl #intro-sonido svg{width:4vw;height:4vw}
 }
 
+#intro-adl.salida::after{width:100%;opacity:0;transition:width .48s,opacity .3s}
 #intro-adl.salida button{opacity:0;pointer-events:none;transition:opacity .19s}
 @media (prefers-reduced-motion:reduce){
  #intro-adl .gesto-adl{display:none}
