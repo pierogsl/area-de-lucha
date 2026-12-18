@@ -3,7 +3,7 @@
   const $ = (q, el = document) => el.querySelector(q);
   const $$ = (q, el = document) => [...el.querySelectorAll(q)];
   const root = document.documentElement;
-  const menu = $('#menu'), menuBtn = $('.hamb'), navLinks = $$('a', menu);
+  const menu = $('#menu'), menuBtn = $('.hamb'), navLinks = $$('a[href^="#"]', menu);
   const navSections = navLinks.map(link => $(link.hash));
   const header = $('.header');
   const small = matchMedia('(max-width: 895px)');
@@ -16,7 +16,7 @@
   menuBtn.addEventListener('click', () => {
     const show = !menu.classList.contains('open');
     toggleMenu(show);
-    if (show) navLinks[0].focus({preventScroll:true});
+    if (show) $('a', menu).focus({preventScroll:true});
   });
   header.addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(false); });
   document.addEventListener('click', e => { if (!header.contains(e.target)) toggleMenu(false); });
@@ -32,8 +32,11 @@
   function markSection() {
     pending = false;
     const top = header.offsetHeight + 88;
+    const distance = root.scrollHeight - innerHeight;
+    $('.reading').style.transform = 'scaleX(' + Math.max(0, Math.min(1, scrollY / (distance || 1))) + ')';
+    if (!navSections.length) return;
     let idx = 0;
-    navSections.forEach((el,n) => { if (el.getBoundingClientRect().top <= top) idx = n; });
+    navSections.forEach((el,n) => { if (el && !el.hidden && el.getBoundingClientRect().top <= top) idx = n; });
     if (Math.ceil(scrollY + innerHeight) >= root.scrollHeight - 4) idx = navSections.length - 1;
     if (current === idx) return;
     current = idx;
@@ -45,53 +48,160 @@
   window.addEventListener('scroll', scrollUpdate, {passive:true});
   window.addEventListener('resize', scrollUpdate);
 
-  const list = $('#episodios'), items = $$('.episode', list);
-  const all = $('.view-all'), before = $('.back'), after = $('.next');
+
+  root.classList.add('enhanced');
+  markSection();
+  window.addEventListener('pageshow',scrollUpdate);
+  if ('ResizeObserver' in window) new ResizeObserver(scrollUpdate).observe(document.body);
+  $('#year').textContent = new Date().getFullYear();
+  if (!$('#player')) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = () => reduced.matches ? 'instant' : 'smooth';
+  const videos = $$('.episode');
   const input = $('#buscar');
-  const cols2 = matchMedia('(max-width:800px)'), cols1 = matchMedia('(max-width:600px)');
-  const normalize = str => str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-  const index = items.map(el => normalize(el.textContent));
-  let offset = 0, expanded = false;
-  function render() {
-    const count = cols2.matches && !cols1.matches ? 2 : 3;
-    const words = normalize(input.value).split(/\s+/);
-    let shown = 0;
-    items.forEach((item, n) => {
-      const rank = (n + items.length - offset) % items.length;
-      item.hidden = expanded ? !words.every(word => index[n].includes(word)) : rank >= count;
-      if (!item.hidden) shown++;
-    });
-    for (let k = 0; k < items.length; k++) {
-      const card = items[(offset + k) % items.length];
-      if (list.children[k] !== card) list.insertBefore(card, list.children[k]);
+  const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\d]+/gu,' ').trim();
+  const index = new Map(videos.map(el => [el, {
+    title: normalize($('h3',el).textContent),
+    text: normalize(el.textContent + ' ' + (el.dataset.claves || '')),
+    chapters: $$('.marks a',el),
+  }]));
+  const rails = $$('.library').map(section => {
+    const rail = $('.rail',section), cards = $$('.episode',rail);
+    const prev = $('.back',section), next = $('.next',section), meter = $('.ruler i',section);
+    const visible = () => $$('.episode:not([hidden])',rail);
+    function rank(words){
+      const match = text => words.every(word=>text.includes(word));
+      const scores = new Map();
+      for(const card of cards){
+        const data=index.get(card);
+        card.hidden=!match(data.text);
+        const titleMatch=match(data.title);
+        scores.set(card,titleMatch?0:1);
+        $('.chapter-hit',card)?.remove();
+        if(!card.hidden && !titleMatch){
+          const mark=data.chapters.find(a=>match(normalize(a.textContent)));
+          if(mark){
+            const link=mark.cloneNode(true);
+            link.className='chapter-hit text-link';
+            link.textContent='Ir a '+mark.textContent;
+            card.append(link);
+          }
+        }
+      }
+      // Orden estable dentro de cada sección, también para Tab y el reproductor.
+      const sorted=[...cards].sort((a,b)=>scores.get(a)-scores.get(b));
+      if(sorted.some((el,n)=>rail.children[n]!==el)) rail.replaceChildren(...sorted);
     }
-    $('#conteo').textContent = shown === 1 ? '1 programa' : shown + ' programas';
-    $('.empty').hidden = shown !== 0;
-    $('#buscador').hidden = !expanded;
-    before.hidden = after.hidden = expanded;
-    all.setAttribute('aria-expanded', String(expanded));
-    $('span',all).textContent = expanded ? 'Ver menos' : 'Ver todos';
-    $('#program-title').textContent = '';
-    const slash = document.createElement('i');
-    slash.className = 'slash';
-    $('#program-title').append(slash, expanded ? 'Todos los programas' : 'Programas destacados');
+    let waiting = false;
+    function measure(){
+      waiting = false;
+      if (section.hidden) return;
+      const range = rail.scrollWidth - rail.clientWidth;
+      const pos = Math.max(0,Math.min(range,rail.scrollLeft));
+      prev.disabled = pos <= 2;
+      next.disabled = pos >= range - 2;
+      prev.parentElement.hidden = meter.parentElement.hidden = range <= 2;
+      const fraction = rail.clientWidth / rail.scrollWidth;
+      meter.style.width = (fraction * 100) + '%';
+      meter.style.transform = 'translateX(' + (pos / rail.clientWidth * 100) + '%)';
+    }
+    function update(){
+      if (!waiting) { waiting = true; requestAnimationFrame(measure); }
+    }
+    function step(dir) {
+      const shown = visible();
+      if(shown.length<2) return;
+      const width = shown[1].offsetLeft - shown[0].offsetLeft;
+      const edge = rail.scrollWidth - rail.clientWidth;
+      const left = dir < 0 ? (Math.ceil((rail.scrollLeft - 2) / width) - 1) * width
+                            : (Math.floor((rail.scrollLeft + 2) / width) + 1) * width;
+      rail.scrollTo({left: Math.max(0, Math.min(left,edge)), behavior: motion()});
+    }
+    prev.addEventListener('click',()=>step(-1));
+    next.addEventListener('click',()=>step(1));
+    rail.addEventListener('scroll',update,{passive:true});
+    rail.addEventListener('keydown',e=>{
+      if(e.target!==rail || e.altKey || e.ctrlKey || e.metaKey) return;
+      if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
+        e.preventDefault();
+        step(e.key==='ArrowLeft'?-1:1);
+      }
+    });
+    // Touch and trackpads use native scroll snapping. Only a mouse needs drag support.
+    let start, dragged = false;
+    rail.addEventListener('dragstart',e=>e.preventDefault());
+    rail.addEventListener('pointerdown',e=>{
+      dragged = false;
+      if(e.pointerType==='mouse' && e.button===0 && rail.scrollWidth>rail.clientWidth)
+        start={x:e.clientX,y:e.clientY,left:rail.scrollLeft,id:e.pointerId};
+    });
+    rail.addEventListener('pointermove',e=>{
+      if(!start || start.id!==e.pointerId) return;
+      if(!(e.buttons & 1)) {start=null;return;}
+      const dx=e.clientX-start.x;
+      if(!dragged && Math.abs(dx)>Math.max(7,Math.abs(e.clientY-start.y))){
+        dragged=true;
+        rail.setPointerCapture(e.pointerId);
+        rail.classList.add('dragging');
+      }
+      if(dragged) rail.scrollLeft=start.left-dx;
+    });
+    function finish(e){
+      if(!start || start.id!==e.pointerId) return;
+      const delta=start.x-e.clientX, was=start.left;
+      start=null;
+      if(!dragged) return;
+      rail.classList.remove('dragging');
+      const shown=visible();
+      if(shown.length<2) return;
+      const width=shown[1].offsetLeft-shown[0].offsetLeft;
+      const slots=Math.sign(delta)*Math.max(Math.abs(delta)>32 ? 1 : 0,Math.round(Math.abs(delta)/width));
+      rail.scrollTo({left:Math.round(was/width)*width+slots*width,behavior:motion()});
+    }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>rail.addEventListener(type,finish));
+    rail.addEventListener('click',e=>{
+      if(dragged && e.detail) { e.preventDefault();e.stopPropagation(); }
+      dragged=false;
+    },true);
+    if('ResizeObserver' in window) new ResizeObserver(update).observe(rail);
+    else window.addEventListener('resize',update);
+    update();
+    return {section,rail,visible,rank,update};
+  });
+
+  function filter(){
+    const query=normalize(input.value);
+    const words=query.split(/\s+/);
+    rails.forEach(row=>row.rank(words));
+    const count=videos.filter(card=>!card.hidden).length;
+    $('#conteo').textContent=query ? (count===1?'1 resultado':count+' resultados') : '';
+    $('#ayuda-gesto').hidden=!!query;
+    $('.empty').hidden=!!count;
+    for(const {section,rail,visible,update} of rails){
+      section.hidden=visible().length===0;
+      rail.scrollLeft=0;
+      update();
+    }
     scrollUpdate();
   }
-  // Keep keyboard order consistent with the order of cards on screen.
-  function rotate(delta) {
-    offset = (offset + items.length + delta) % items.length;
-    render();
+  $('#buscador').hidden=false;
+  input.addEventListener('input',filter);
+  $('.empty button').addEventListener('click',()=>{input.value='';filter();input.focus();});
+  function resetCatalog(){
+    if(input.value){input.value='';filter();}
   }
-  all.addEventListener('click', () => { expanded = !expanded; input.value = ''; offset = 0; render(); });
-  before.addEventListener('click', () => rotate(-1));
-  after.addEventListener('click', () => rotate(1));
-  input.addEventListener('input', render);
-  $('.empty button').addEventListener('click', () => { input.value = ''; render(); input.focus(); });
-  [cols2,cols1].forEach(m => m.addEventListener('change', () => { offset = 0; render(); }));
+  $$('a[href="#programas"],a[href="#coberturas"]').forEach(a=>a.addEventListener('click',resetCatalog));
+  window.addEventListener('hashchange',()=>{
+    if(location.hash==='#coberturas' && $('#coberturas').hidden){
+      resetCatalog(); $('#coberturas').scrollIntoView();
+    }
+  });
+  window.addEventListener('pageshow',()=>{if(input.value)filter();});
 
   const player = $('#player');
   const frame = $('#frame'), title = $('#video-title'), chapters = $('#chapters'), direct = $('#direct');
-  const videos = $$('.episode');
+  let sequence = [];
   let selected, lastFocus;
   function playFrom(start, autoplay) {
     const id = selected.dataset.video;
@@ -110,19 +220,28 @@
     frame.replaceChildren(iframe);
     $$('a',chapters).forEach(a => Number(a.dataset.start) === start ? a.setAttribute('aria-current','true') : a.removeAttribute('aria-current'));
   }
-  function openPlayer(article) {
+  function openPlayer(article, start=0, origin) {
     selected = article;
     title.textContent = $('h3',article).textContent;
     chapters.replaceChildren(...$$('.marks a',article).map(link => link.cloneNode(true)));
     if (!player.open) {
-      lastFocus = $('.watch',article);
+      lastFocus = origin || $('.watch',article);
+      sequence = normalize(input.value) ? rails.flatMap(row=>row.visible()) :
+        rails.find(row=>row.rail.contains(article)).visible();
+      $('#siguiente').hidden = $('#anterior').hidden = sequence.length<2;
       player.showModal();
     }
-    playFrom(0,true);
+    playFrom(start,true);
     player.scrollTop = 0;
   }
   const modified = e => e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0;
   if (typeof player.showModal === 'function') {
+    videos.forEach(article=>article.addEventListener('click',e=>{
+      const link=e.target.closest('.chapter-hit');
+      if(!link || modified(e)) return;
+      e.preventDefault();
+      openPlayer(article,Number(link.dataset.start),link);
+    }));
     videos.forEach(article => $('.watch',article).addEventListener('click', e => {
       if (modified(e)) return;
       e.preventDefault();
@@ -134,10 +253,23 @@
       e.preventDefault();
       playFrom(Number(link.dataset.start),true);
     });
-    $('#siguiente').addEventListener('click', () => {
-      const sequence = expanded && items.includes(selected) ? videos.filter(el => !el.hidden) : videos;
-      openPlayer(sequence[(sequence.indexOf(selected) + 1) % sequence.length]);
-    });
+    function navigate(dir) {
+      if(sequence.length>1) openPlayer(sequence[(sequence.indexOf(selected)+dir+sequence.length)%sequence.length]);
+    }
+    $('#siguiente').addEventListener('click',()=>navigate(1));
+    $('#anterior').addEventListener('click',()=>navigate(-1));
+    let gesture;
+    player.addEventListener('touchstart',e=>{
+      gesture=e.touches.length===1 && !e.target.closest('#frame, #chapters, button, a') ? e.touches[0] : null;
+    },{passive:true});
+    player.addEventListener('touchcancel',()=>{gesture=null;});
+    player.addEventListener('touchend',e=>{
+      if(!gesture || e.touches.length) return;
+      const dx=e.changedTouches[0].clientX-gesture.clientX;
+      const dy=e.changedTouches[0].clientY-gesture.clientY;
+      if(Math.abs(dx)>55 && Math.abs(dx)>2*Math.abs(dy)) navigate(dx<0?1:-1);
+      gesture=null;
+    },{passive:true});
     $('.dismiss').addEventListener('click', () => player.close());
     player.addEventListener('click', e => {
       if (e.target !== player) return;
@@ -163,8 +295,4 @@
       $('#aviso').textContent = 'Seleccioná Copiar para guardar el correo.';
     }
   });
-  $('#year').textContent = new Date().getFullYear();
-  root.classList.add('enhanced');
-  render();
-  markSection();
 })();
