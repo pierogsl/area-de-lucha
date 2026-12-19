@@ -227,7 +227,10 @@
       const {link} = target;
       const restore = () => {
         if (activeView || leaving || location.href !== target.url || !link?.getClientRects().length) return;
-        if (document.activeElement === document.body) link.focus({preventScroll:true});
+        // Al cerrar después de avanzar un Reel, el navegador puede volver
+        // al ancla recibida en vez de a la última portada que vimos.
+        const atReel = link.matches('.ig-ver') && document.activeElement?.matches('.ig-ver:target');
+        if (document.activeElement === document.body || atReel) link.focus({preventScroll:true});
       };
       setTimeout(restore,0);
       requestAnimationFrame(restore);
@@ -567,7 +570,7 @@
       if (player.open && selected === article) markChapter(seconds,false);
     },
     videos,player,open(article,start,origin){
-      if (article.hidden) resetCatalog();
+      if (article.hidden && !origin?.closest('.adl-linked,.adl-continue')) resetCatalog();
       openPlayer(article,start,origin);
     }
   });
@@ -603,10 +606,10 @@
     title.textContent = $('h3',article).textContent;
     chapters.replaceChildren(...$$('.marks a',article).map(link => link.cloneNode(true)));
     if (!player.open || !sequence.includes(article)) {
-      // La entrevista de Equipo se abre sin tocar la búsqueda ni la lista del visitante.
-      const team = origin?.classList.contains('charla-equipo');
-      const filtered = !team && (normalize(input.value) || topic!=='todo');
-      sequence = team ? $$('.episode',article.closest('.rail')) : filtered ?
+      // Los accesos fuera de las filas conservan la búsqueda y la lista del visitante.
+      const independent = origin?.matches('.charla-equipo,.adl-linked .adl-play,.adl-continue .adl-play');
+      const filtered = !independent && (normalize(input.value) || topic!=='todo');
+      sequence = independent ? $$('.episode',article.closest('.rail')) : filtered ?
         rails.flatMap(row=>row.visible()) : rails.find(row=>row.rail.contains(article)).visible();
       group = filtered ? (topic==='lista' ? 'Mi lista' : 'Resultados') :
         article.closest('#coberturas') ? 'Coberturas' : 'Programas';
@@ -617,7 +620,12 @@
     }
     if (!player.open) {
       lastFocus = origin || $('.watch',article);
-      present(player,()=>lastFocus?.classList.contains('charla-equipo') ? lastFocus : $('.watch',selected));
+      present(player,()=>{
+        if (origin?.classList.contains('charla-equipo')) return origin;
+        if (origin?.matches('.adl-linked .adl-play') && (selected === article || selected.hidden)) return origin;
+        if (selected.hidden) return $('.adl-continue .adl-play') || input;
+        return $('.watch',selected);
+      });
     }
     chapters.scrollLeft = 0;
     playFrom(start,true);

@@ -101,7 +101,7 @@
     else frame.after(next,bar);
 
     // Las fichas del catálogo siguen disponibles para empezar desde cero.
-    function cardLink(item,label,seconds){
+    function cardLink(item,label,seconds,readOffset){
       const link = element('a','adl-play chapter-hit');
       const thumb = item.card.querySelector('.thumb img').cloneNode(false);
       if (thumb.srcset) thumb.sizes = 'auto, (max-width: 700px) 24vw, 142px';
@@ -116,7 +116,7 @@
         if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
         event.preventDefault();
         const replacing = player.open;
-        open(item.card,seconds,link);
+        open(item.card,readOffset ? readOffset() : seconds,link);
         if (replacing) player.querySelector('.dismiss').focus({preventScroll:true});
       });
       return link;
@@ -124,17 +124,99 @@
     // El enlace compartido salta la intro, pero espera un toque para abrir YouTube.
     const params = new URLSearchParams(location.search);
     const linked = catalog.get(params.get('video'));
-    const offset = params.get('t') || '0';
-    if (linked && /^\d{1,6}$/.test(offset) && Number(offset) < linked.seconds) {
+    const offset = params.get('t') ?? '0';
+    if (linked && params.getAll('video').length===1 && params.getAll('t').length<=1 &&
+        /^\d{1,6}$/.test(offset) && Number(offset) < linked.seconds) {
+      const initial = Number(offset);
       const row = element('div','adl-linked');
-      row.append(cardLink(linked,'Momento compartido',Number(offset)));
+      const chooser = element('div','adl-chooser');
+      const slider = element('input','adl-cue');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = String(linked.seconds-1);
+      slider.step = '1';
+      slider.defaultValue = String(initial);
+      slider.setAttribute('aria-label','Elegir el inicio del video');
+      const link = cardLink(linked,'Momento compartido',initial,()=>slider.valueAsNumber);
+      const cta = link.querySelector('.adl-from').lastChild;
+      const url = linked.card.querySelector('.watch').href;
+      const caption = element('span','adl-part');
+      const clock = element('span','adl-elapsed');
+      const reset = element('button','adl-return');
+      const track = element('div','adl-track');
+      const scale = element('div','adl-scale');
+      const announce = element('span','adl-sr');
+      announce.setAttribute('role','status');
+      function adjust(delta){
+        const button = element('button','adl-step',delta<0 ? '−1 s' : '+1 s');
+        button.setAttribute('aria-label',delta<0 ? 'Retroceder un segundo' : 'Avanzar un segundo');
+        button.addEventListener('click',()=>{
+          if (button.getAttribute('aria-disabled')==='true') return;
+          slider.value = String(slider.valueAsNumber+delta);
+          choose();
+          announce.textContent = slider.getAttribute('aria-valuetext');
+        });
+        return button;
+      }
+      const back = adjust(-1);
+      const ahead = adjust(1);
+      const ticks = element('span','adl-ticks');
+      ticks.setAttribute('aria-hidden','true');
+      const percent = s => (100*s/(linked.seconds-1))+'%';
+      const chapters = [...linked.card.querySelectorAll('.marks a')].map(a=>({
+        at:Number(a.dataset.start),name:a.textContent.trim().replace(/^[\d:]+\s+/,'')
+      }));
+      for (const {at} of chapters) {
+        if (at<=0 || at>=linked.seconds) continue;
+        const tick = element('span','');
+        tick.style.left = percent(at);
+        ticks.append(tick);
+      }
+      scale.append(slider,ticks);
+      track.append(back,scale,ahead);
+      chooser.append(clock,track,caption,reset,announce);
+      row.append(link,chooser);
       saved.before(row);
-      // Las apps de mensajería pueden quitar el fragmento. No competir con un
-      // ancla explícita ni con la restauración de posición al volver a la web.
-      if (!location.hash && performance.getEntriesByType('navigation')[0]?.type==='navigate') {
+
+      // Mover la barra solo cambia la selección. No carga medios, ni cambia
+      // el enlace recibido, ni cuenta esos segundos como tiempo visto.
+      function choose(){
+        const at = slider.valueAsNumber;
+        let chapter = '';
+        for (const entry of chapters) {
+          if (entry.at<=at) chapter = entry.name;
+        }
+        const display = time(at);
+        slider.style.setProperty('--punto',percent(at));
+        back.setAttribute('aria-disabled',String(!at));
+        ahead.setAttribute('aria-disabled',String(at===linked.seconds-1));
+        slider.setAttribute('aria-valuetext',display+' de '+linked.duration+(chapter?' · '+chapter:''));
+        caption.textContent = chapter || 'Elegí dónde empezar';
+        clock.textContent = display+' / '+linked.duration;
+        reset.textContent = at===initial ? 'Ir al inicio' : 'Volver a '+time(initial);
+        reset.disabled = !at && !initial;
+        link.href = url + (at ? '&t='+at+'s' : '');
+        cta.textContent = at ? 'Ver desde '+display : 'Ver desde el inicio';
+      }
+      slider.addEventListener('input',choose);
+      slider.addEventListener('change',choose);
+      reset.addEventListener('click',()=>{
+        slider.value = slider.valueAsNumber===initial ? '0' : String(initial);
+        choose();
+        link.focus({preventScroll:true});
+      });
+      choose();
+      window.addEventListener('pageshow',choose);
+      // Si la app quitó el fragmento o dejó el marcador de Meta, acercar el
+      // momento y la navegación por teclado sin pisar otra ancla ni el regreso.
+      const missing = () => !location.hash || location.hash==='#_=_';
+      if (missing() && performance.getEntriesByType('navigation')[0]?.type==='navigate') {
         requestAnimationFrame(()=>{
-          if (!location.hash && !scrollY && !player.open)
-            document.getElementById('programas').scrollIntoView({block:'start',behavior:'instant'});
+          if (!missing() || scrollY || player.open || document.activeElement!==document.body) return;
+          const section = document.getElementById('programas');
+          section.tabIndex = -1;
+          section.focus({preventScroll:true});
+          section.scrollIntoView({block:'start',behavior:'instant'});
         });
       }
     }
@@ -324,8 +406,8 @@
     share.addEventListener('click',async()=>{
       const session = active;
       if (!session) return;
-      const selection = session.selection;
-      const current = () => active === session && session.selection === selection;
+      const selection = session.selection = {};
+      const current = () => player.open && active === session && session.selection === selection;
       tick(session);
       const {url,at} = shareURL(session);
       status.textContent = '';
@@ -334,7 +416,7 @@
         try {
           await navigator.share({title:session.item.title + ' · Área de Lucha',url:url.href});
           return;
-        } catch (err) { if (err.name === 'AbortError' || !current()) return; }
+        } catch (err) { if (err?.name === 'AbortError' || !current()) return; }
       }
       try {
         await navigator.clipboard.writeText(url.href);

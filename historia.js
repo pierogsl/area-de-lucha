@@ -126,6 +126,8 @@
 
   // Compartir el capítulo sin reenviar parámetros de entrada ni el historial.
   const base = document.querySelector('link[rel="canonical"]').href;
+  let shareVersion = 0;
+  window.addEventListener('pagehide', () => { shareVersion++; });
   steps.forEach((step, i) => {
     const url = base + links[i].hash;
     const title = step.querySelector('h2').textContent + ' | Área de Lucha';
@@ -142,19 +144,30 @@
     step.querySelector('.body-copy').append(area);
     let timer;
     button.addEventListener('click', async () => {
+      const version = ++shareVersion;
+      const hash = location.hash;
+      const focused = document.activeElement;
+      // El permiso puede resolverse después de navegar a otro año.
+      const current = () => version === shareVersion && hash === location.hash &&
+        (document.activeElement === focused || document.activeElement === button);
       clearTimeout(timer);
       feedback.textContent = '';
       area.querySelector('input')?.remove();
-      try {
-        if (native) {
+      if (native) {
+        try {
           await navigator.share({title,url});
           return;
+        } catch (error) {
+          if (error?.name === 'AbortError' || !current()) return;
         }
+      }
+      try {
         await navigator.clipboard.writeText(url);
+        if (!current()) return;
         feedback.textContent = 'Enlace copiado';
         timer = setTimeout(() => { feedback.textContent = ''; }, 2800);
       } catch (error) {
-        if (error?.name === 'AbortError') return;
+        if (error?.name === 'AbortError' || !current()) return;
         const field = document.createElement('input');
         field.readOnly = true;
         field.value = url;

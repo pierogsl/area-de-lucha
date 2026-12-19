@@ -129,9 +129,14 @@
   const hint=document.getElementById('ig-hint');
   hint.classList.add('ig-sr');
   hint.textContent='Usá las flechas o deslizá sobre el título para cambiar de Reel. Bajá el título para cerrar.';
-  let copiedTimer;
+  let copiedTimer,shareVersion=0;
   share.addEventListener('click',async()=>{
     const card=selected;
+    const version=++shareVersion;
+    const current=()=>dialog.open && version===shareVersion && selected===card;
+    clearTimeout(copiedTimer);
+    updateIndex();
+    manual.hidden=true;
     const url=new URL(document.querySelector('link[rel="canonical"]')?.href || location.href);
     url.search='';
     url.hash='reel-'+ids.get(card);
@@ -139,17 +144,16 @@
       try {
         await navigator.share({title:title.textContent+' · Área de Lucha',url:url.href});
         return;
-      } catch (e) { if(e.name==='AbortError') return; }
+      } catch (e) { if(e?.name==='AbortError') return; }
     }
-    if (!dialog.open || card!==selected) return;
+    if (!current()) return;
     try {
       await navigator.clipboard.writeText(url.href);
-      if (!dialog.open || card!==selected) return;
-      clearTimeout(copiedTimer);
+      if (!current()) return;
       position.textContent='Enlace copiado';
       copiedTimer=setTimeout(updateIndex,2400);
     } catch {
-      if (!dialog.open || card!==selected) return;
+      if (!current()) return;
       manual.value=url.href;
       manual.hidden=false;
       manual.focus();
@@ -213,6 +217,7 @@
   }
   function show(card) {
     if (dialog.open && selected === card) return;
+    shareVersion++;
     const i = group.indexOf(card);
     const dir = dialog.open && group.indexOf(selected)>i ? -1 : 1;
     selected = card;
@@ -394,6 +399,7 @@
   });
   dialog.addEventListener('close',()=>{
     if(dialog.open) return;
+    shareVersion++;
     drag=null;
     moved=false;
     dialog.style.removeProperty('translate');
