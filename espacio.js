@@ -8,7 +8,8 @@
   const ctx = canvas?.getContext('2d',{alpha:true});
   if (!sky || !ctx) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const constrained = navigator.connection?.saveData;
+  const connection = navigator.connection;
+  let quiet = reduce.matches, saving = !!connection?.saveData;
   const showing = () => intro && !intro.hidden;
   const clamp = (v,lo,hi) => Math.min(hi, Math.max(lo,v));
   const wrap = v => v-Math.floor(v);
@@ -21,18 +22,20 @@
   let w=1,h=1,lens=1,view=0,shift=0,t0=0,raf=0,until=0,travel=0;
   let x=0,y=0,aimX=0,aimY=0,drag=null,bursts=[],lastMove=0;
   let prevX=0,prevY=0,pressure=0;
-  const active=()=>!reduce.matches && !constrained && !document.hidden;
+  const active=()=>!quiet && !saving && !document.hidden;
   const wake=(ms=1450)=>{
     if (!active()) return;
     until=Math.max(until,performance.now()+ms);
     if (!raf) raf=requestAnimationFrame(frame);
   };
   function measure(){
+    if(!active())return;
     w=canvas.clientWidth||innerWidth;
     h=canvas.clientHeight||innerHeight;
     const dpr=Math.min(1.55,devicePixelRatio||1,Math.sqrt(2250000/(w*h)));
-    canvas.width=Math.round(w*dpr);
-    canvas.height=Math.round(h*dpr);
+    const width=Math.round(w*dpr),height=Math.round(h*dpr);
+    if(canvas.width!==width)canvas.width=width;
+    if(canvas.height!==height)canvas.height=height;
     ctx.setTransform(dpr,0,0,dpr,0,0);
     lens=Math.max(w,h);
     shift=view=scrollY;
@@ -40,10 +43,16 @@
   }
   function reset(){
     cancelAnimationFrame(raf);
-    raf=0; t0=0; bursts=[]; drag=null;
-    ctx.clearRect(0,0,w,h);
+    raf=0; t0=0; until=0; bursts=[]; drag=null; pressure=0;
+    if(!active()){
+      // Soltar el búfer de pantalla completa al pausar la escena.
+      if(canvas.width!==1)canvas.width=1;
+      if(canvas.height!==1)canvas.height=1;
+    }
     sky.style.removeProperty('transform');
     intro?.style.removeProperty('--orbita');
+    intro?.style.removeProperty('--fondo-x');
+    intro?.style.removeProperty('--fondo-y');
     intro?.classList.remove('arrastrando');
     if(active())measure();
   }
@@ -178,6 +187,14 @@
   window.addEventListener('resize',measure,{passive:true});
   window.addEventListener('adl-portada',()=>{release();bursts=[];pressure=0;wake(2250)});
   document.addEventListener('visibilitychange',reset);
-  reduce.addEventListener?.('change',reset);
-  if(active())measure();
+  reduce.addEventListener?.('change',event=>{
+    quiet = event.matches;
+    reset();
+  });
+  connection?.addEventListener?.('change',()=>{
+    if (saving === !!connection.saveData) return;
+    saving = !!connection.saveData;
+    reset();
+  });
+  reset();
 })();

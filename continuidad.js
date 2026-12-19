@@ -63,6 +63,30 @@
   }
 
   window.adlContinuidad = ({videos,player,open,timeChanged}) => {
+    // Reutilizar al entrar las miniaturas de Instagram. La versión de mayor
+    // resolución se reserva para cuando la tarjeta se acerca a la pantalla.
+    const connection = navigator.connection;
+    const save = () => connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType);
+    const start = !new URLSearchParams(location.search).has('video') &&
+      ['', '#inicio', '#desde-instagram'].includes(location.hash);
+    const previews = document.querySelectorAll('.thumb picture');
+    if (save()) {
+      for (const img of document.querySelectorAll('.origen-lista img[srcset],.thumb img[srcset]')) {
+        const small = img.srcset.split(',').find(source=>source.trim().endsWith(' 320w'));
+        if (small) img.srcset = small.trim();
+      }
+    } else if (start && window.IntersectionObserver) {
+      const observer = new IntersectionObserver(entries=>{
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          if (!save()) target.querySelector('source')?.remove();
+          observer.unobserve(target);
+        }
+      },{rootMargin:'360px 120px'});
+      previews.forEach(picture=>observer.observe(picture));
+    } else {
+      previews.forEach(picture=>picture.querySelector('source')?.remove());
+    }
     const catalog = new Map(videos.map(card => {
       const id = card.dataset.video;
       const duration = card.querySelector('.thumb time').textContent.trim();
@@ -111,6 +135,7 @@
     function cardLink(item,label,seconds){
       const link = element('a','adl-play chapter-hit');
       const thumb = item.card.querySelector('.thumb img').cloneNode(false);
+      if (thumb.srcset) thumb.sizes = 'auto, (max-width: 700px) 24vw, 142px';
       thumb.alt = '';
       const body = element('span','adl-detail');
       body.append(element('span','adl-eyebrow',label),element('strong','',item.title));

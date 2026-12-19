@@ -17,9 +17,10 @@ html.revelando .polvo-adl{opacity:.44;transition:opacity .5s}
 body .portadas,body .portadas .hero,body.chronicle .hero.cover{background:transparent}
 body .field{background:linear-gradient(110deg,#0f121bd4,#0c0f17a3)}
 body .quiz{background:linear-gradient(110deg,#121420b8,#11192794)}
+html.contacto-diferido body .contact:not(:target){--trama-contacto:none}
 body .contact{
   background:linear-gradient(110deg,#1205128c,#06070db0 50%,#050d1891),
-    url('/assets/energia.webp') center/cover;
+    var(--trama-contacto,url('/assets/energia.webp')) center/cover;
   background-blend-mode:multiply;border-top:1px solid #ffffff10;
 }
 .hero .tapa{

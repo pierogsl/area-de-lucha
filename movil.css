@@ -153,6 +153,8 @@
  .portadas .hero :is(h1,h2){font-size:clamp(35px,6vw,52px)}
  .portadas .hero p{max-width:57%;font-size:14px}
  .portadas .tapa img,.portadas .estudio .tapa img{height:100%;width:65%;margin-left:auto;object-position:50% 28%}
+ .portadas .clase .tapa img{object-position:center 10%}
+ .portadas .estudio .tapa img{object-position:center top}
  .portadas .tapa:after,.portadas .estudio .tapa:after{background:linear-gradient(90deg,#08090c 0 35%,#08090c77 60%,transparent 82%),linear-gradient(0deg,#08090c,transparent 26%)}
  #rock,#rock.compact{--edge:max(5px,env(safe-area-inset-bottom));max-height:calc(100dvh - var(--edge) - 5px);z-index:11}
  .chronicle .years{position:static}
