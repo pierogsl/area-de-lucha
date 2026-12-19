@@ -166,3 +166,150 @@
 @media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
   .caso-reel{margin-top:6vw}
 }
+
+/* Recorrido entre el archivo, las coberturas y el equipo. */
+.camino-videos,.convocar,.enviar-propuesta,.motivos{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
+.camino-videos{justify-content:space-between;gap:0 clamp(12px,2vw,36px)}
+.camino-videos .text-link{font-size:14px;gap:6px;margin-left:auto}
+.pista-gesto{font-style:normal}
+@media(max-width:600px),(min-width:896px) and (max-width:1150px),(max-width:1366px) and (max-aspect-ratio:2/3){
+  .pista-gesto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+.camino-videos .ico{transform:rotate(90deg);width:16px}
+#programas:not(.con-seleccion) .con-filtro,#programas.con-seleccion .sin-filtro{display:none}
+.convocatoria{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 22px;
+  margin-top:clamp(26px,3vw,48px);padding:clamp(20px,2.5vw,38px);border-block:1px solid #a7e4ff38;
+  background:linear-gradient(104deg,#0b3b4ead,transparent 50%,#300e334f);overflow-wrap:anywhere
+}
+.camara{width:clamp(52px,5.1vw,76px);color:var(--cyan)}
+.convocatoria h3{font:var(--display);font-size:clamp(29px,3vw,48px);text-transform:uppercase;text-wrap:balance}
+.convocatoria p{font-size:clamp(15px,1.2vw,19px);color:#d1d8e2;line-height:1.35;margin-top:7px}
+.convocar,.enviar-propuesta{min-width:0}
+:is(.convocar,.enviar-propuesta) .button{min-width:0;white-space:normal;line-height:1.25;padding:11px 16px;text-align:center}
+.convocar .text-link{font-size:16px}
+.convocar .text-link .ico{transform:rotate(90deg)}
+.extras{overflow-wrap:anywhere}
+.extras>div{min-width:0}
+.extras div a{max-width:100%}
+.story>div,.team details,.charla-equipo>span{min-width:0;overflow-wrap:anywhere}
+.charla-equipo{
+  display:grid;grid-template-columns:minmax(78px,24%) minmax(0,1fr);
+  align-items:center;gap:clamp(12px,1.3vw,24px);max-width:560px;
+  border-block:1px solid #ffffff38;padding-block:16px;margin-top:24px
+}
+.charla-foto{position:relative}
+.charla-foto img{width:100%;height:auto;border-radius:7px;filter:brightness(.78)}
+.charla-foto .ico{
+  position:absolute;inset:0;margin:auto;width:38px;height:38px;padding:9px;
+  border-radius:50%;background:var(--cyan);color:#04070b
+}
+.charla-equipo small{font-size:12px;color:var(--cyan);font-weight:770;letter-spacing:.06em;text-transform:uppercase}
+.charla-equipo strong{display:block;font-size:clamp(18px,1.5vw,23px);line-height:1.16;letter-spacing:-.02em;margin:4px 0 6px}
+.charla-equipo span span{display:block;font-size:14px;line-height:1.4;color:#c7cbd8}
+.charla-equipo:is(:hover,:focus-visible) strong{color:var(--cyan)}
+.story .text-link{margin-top:12px}
+.team a{margin:8px 12px 0 0;max-width:100%}
+.team summary{min-height:44px}
+.elegir-perfil{display:none}
+@media(max-width:1050px){
+  .convocatoria{grid-template-columns:auto minmax(0,1fr)}
+  .convocar{grid-column:2}
+}
+@media(max-width:800px),(max-width:1366px) and (max-aspect-ratio:2/3){
+  .elegir-perfil{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #ffffff45;
+    margin-top:clamp(24px,4vw,48px)
+  }
+  .elegir-perfil button{
+    min-height:46px;padding:9px 4px;color:#c9ccda;border-bottom:3px solid transparent;
+    font-size:clamp(16px,3.7vw,25px);line-height:1.18;font-weight:750;overflow-wrap:anywhere
+  }
+  .elegir-perfil button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+  .team.deslizable{
+    display:flex;gap:20px;margin-top:0;align-items:flex-start;overflow:auto hidden;
+    scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none
+  }
+  .team.deslizable details{flex:0 0 100%;scroll-snap-align:start;border:0;margin:0;animation:none;padding:0 2px 5px}
+  :is(.team.deslizable,.elegir-perfil) :focus-visible{outline-offset:-3px}
+  .team.deslizable summary{padding-top:19px}
+  .team.deslizable a{margin-right:10px}
+  .charla-equipo{max-width:none}
+}
+@media(max-width:600px){
+  .convocatoria{padding:21px 0 8px;gap:14px;background:linear-gradient(#0b3b4e5c,transparent)}
+  .camara{width:40px;margin-left:10px}
+  .convocatoria h3{font-size:clamp(24px,6.9vw,32px)}
+  .convocatoria p{margin:5px 6px 0 0}
+  .convocar{grid-column:1/-1;gap:3px 12px;justify-content:space-between}
+  .convocar .button{font-size:15px;min-height:46px;padding:10px}
+  .convocar .text-link{font-size:14px;gap:4px}
+  .extras>div{flex-basis:100%}
+  .charla-equipo{margin-top:18px;grid-template-columns:minmax(65px,24%) minmax(0,1fr)}
+  .charla-equipo small{font-size:11px;letter-spacing:.035em}
+  .charla-equipo strong{font-size:17px}
+  .charla-foto .ico{width:32px;height:32px;padding:7px}
+}
+@media(max-width:375px){
+  .camino-videos{gap:0 6px}
+  .camino-videos .text-link{font-size:13px;gap:2px}
+  #ayuda-gesto span{margin-right:4px}
+  .convocar .button{flex-basis:100%}
+}
+
+/* La propuesta siempre se revisa en la app que elija la persona. */
+.propuestas{margin-top:20px}
+html:not(.enhanced) #copy{display:none}
+.motivos{gap:8px}
+.motivos button{
+  border:1px solid #9ba3ba8a;border-radius:24px;background:#0709139c;
+  min-height:44px;max-width:100%;padding:10px 15px;font-size:15px;font-weight:710;line-height:1.25
+}
+.motivos button:is(:hover,:focus-visible){border-color:var(--cyan)}
+.motivos button[aria-expanded=true]{background:var(--paper);color:#0c0d17;border-color:var(--paper)}
+#borrador{margin-top:16px;padding:18px;background:#070913db;border-left:3px solid var(--cyan)}
+#texto-propuesta{margin:0;font-size:17px;line-height:1.5;user-select:text}
+#borrador small{display:block;margin-top:12px;color:#cdd2df;line-height:1.4;font-size:14px}
+.enviar-propuesta{margin-top:16px}
+.enviar-propuesta .button{min-height:44px;font-size:15px}
+#aviso,#aviso-propuesta{display:block;position:static;color:var(--cyan);font-size:15px;line-height:1.4;margin-top:10px}
+#aviso:empty,#aviso-propuesta:empty{margin-top:0}
+@media(max-width:350px){
+  #buscador .search input::placeholder{font-size:12px}
+  .enviar-propuesta .button{font-size:14px}
+  .enviar-propuesta #copiar-texto{font-size:14px;gap:6px}
+}
+@media(max-width:800px),(max-width:1366px) and (max-aspect-ratio:2/3){
+  .contact .wrap{row-gap:24px}
+  .contact .wrap .contact-links{margin-top:0}
+}
+@media(max-width:500px){
+  .motivos{gap:6px}
+  .motivos button{font-size:clamp(13px,3.65vw,16px);padding:9px clamp(7px,2.5vw,13px)}
+  #borrador{padding:14px}
+  #texto-propuesta{font-size:16px}
+  .enviar-propuesta{gap:3px 14px;justify-content:space-between}
+  .enviar-propuesta .button{padding-inline:11px}
+}
+@media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
+  .camino-videos .text-link,.convocatoria p,.charla-equipo span span,.charla-equipo small,
+  .motivos button,#borrador small,#aviso,#aviso-propuesta{font-size:clamp(18px,3vw,28px)}
+  .convocatoria h3{font-size:5.4vw}
+  .charla-equipo strong,#texto-propuesta,.convocar .text-link,.convocar .button,
+  .enviar-propuesta .button,.enviar-propuesta .text-link{font-size:clamp(20px,3.6vw,32px)}
+  .motivos button,.convocar .button,.enviar-propuesta .button,.elegir-perfil button{padding:2vw}
+  .contact .wrap .contact-links{margin-top:4vw}
+  .charla-foto .ico{width:8vw;height:8vw;padding:2vw}
+}
+@media(min-width:895px) and (max-width:1366px) and (min-aspect-ratio:2/3){
+  .convocar{max-width:44vw}
+}
+@media(prefers-reduced-motion:no-preference){
+  .charla-foto .ico{transition:transform .2s}
+  .charla-equipo:is(:hover,:focus-visible) .ico{transform:scale(1.12)}
+  #borrador:not([hidden]){animation:muestra-propuesta .19s ease-out}
+  @keyframes muestra-propuesta{from{transform:translateY(-5px);opacity:.6}}
+}
+@media(forced-colors:active){
+  .motivos button[aria-expanded=true],.elegir-perfil button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-5px}
+}

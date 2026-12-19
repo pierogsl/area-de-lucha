@@ -66,7 +66,8 @@
     const gesture = document.getElementById('ayuda-gesto');
     if (gesture && Number.isFinite(totals)) {
       const duration = (totals >= 3600 ? Math.floor(totals/3600) + ' h ' : '') + Math.floor(totals%3600/60) + ' min';
-      gesture.lastChild.textContent = ' Deslizá para explorar · ' + catalog.size + ' videos · ' + duration;
+      gesture.lastChild.replaceWith(element('em','pista-gesto',' Deslizá para explorar · '),
+        document.createTextNode(catalog.size + ' videos · ' + duration));
     }
     const saved = element('div','adl-continue');
     const notice = element('p','adl-sr');

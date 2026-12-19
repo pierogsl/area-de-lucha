@@ -211,7 +211,9 @@
     if (from?.url === location.href && !owns(lastView)) {
       const y = scrollY;
       requestAnimationFrame(() => {
-        if (!activeView && !leaving && location.href === from.url && scrollY !== y)
+        // Incluso si aún coincide la posición, cancelar el desplazamiento
+        // suave al ancla que Edge puede iniciar durante el cuadro siguiente.
+        if (!activeView && !leaving && location.href === from.url)
           window.scrollTo({top:y,behavior:'instant'});
       });
     }
@@ -511,6 +513,18 @@
     if(location.hash==='#coberturas' && $('#coberturas').hidden){
       resetCatalog(); $('#coberturas').scrollIntoView();
     }
+    // Atrás puede restaurar el desplazamiento anterior al filtro y dejar el
+    // teclado en el buscador, varias pantallas por encima del destino.
+    const hash = location.hash, origin = document.activeElement;
+    if (!['#equipo','#contacto','#coberturas'].includes(hash) ||
+        !origin?.closest('#programas,#coberturas') || $(hash).contains(origin)) return;
+    requestAnimationFrame(()=>{
+      if (location.hash!==hash || document.activeElement!==origin) return;
+      const section = $(hash);
+      section.tabIndex = -1;
+      section.focus({preventScroll:true});
+      section.scrollIntoView({block:'start',behavior:'instant'});
+    });
   });
   function syncList() {
     if(transient) return;
@@ -530,7 +544,7 @@
   const frame = $('#frame'), title = $('#video-title'), chapters = $('#chapters'), direct = $('#direct');
   const position = $('#video-position'), panel = $('.panel-video',player);
   let sequence = [];
-  let selected, lastFocus;
+  let selected, lastFocus, group;
   function markChapter(at, reveal) {
     const links = $$('a',chapters);
     if (!links.length) return;
@@ -589,18 +603,21 @@
     title.textContent = $('h3',article).textContent;
     chapters.replaceChildren(...$$('.marks a',article).map(link => link.cloneNode(true)));
     if (!player.open || !sequence.includes(article)) {
-      sequence = normalize(input.value) || topic!=='todo' ? rails.flatMap(row=>row.visible()) :
-        rails.find(row=>row.rail.contains(article)).visible();
+      // La entrevista de Equipo se abre sin tocar la búsqueda ni la lista del visitante.
+      const team = origin?.classList.contains('charla-equipo');
+      const filtered = !team && (normalize(input.value) || topic!=='todo');
+      sequence = team ? $$('.episode',article.closest('.rail')) : filtered ?
+        rails.flatMap(row=>row.visible()) : rails.find(row=>row.rail.contains(article)).visible();
+      group = filtered ? (topic==='lista' ? 'Mi lista' : 'Resultados') :
+        article.closest('#coberturas') ? 'Coberturas' : 'Programas';
       $('#siguiente').hidden = $('#anterior').hidden = sequence.length<2;
     }
     if (position) {
-      const group = topic==='lista' ? 'Mi lista' : normalize(input.value) || topic!=='todo' ?
-        'Resultados' : article.closest('#coberturas') ? 'Coberturas' : 'Programas';
       position.textContent = group + ' · ' + (sequence.indexOf(article)+1) + ' de ' + sequence.length;
     }
     if (!player.open) {
       lastFocus = origin || $('.watch',article);
-      present(player,()=>$('.watch',selected));
+      present(player,()=>lastFocus?.classList.contains('charla-equipo') ? lastFocus : $('.watch',selected));
     }
     chapters.scrollLeft = 0;
     playFrom(start,true);
@@ -620,6 +637,14 @@
       e.preventDefault();
       openPlayer(article);
     }));
+    const chat = $('.charla-equipo');
+    chat?.addEventListener('click', e=>{
+      if (modified(e)) return;
+      const article = byId.get(new URL(chat.href).searchParams.get('v'));
+      if (!article || $('.watch',article).href !== chat.href) return;
+      e.preventDefault();
+      openPlayer(article,0,chat);
+    });
     chapters.addEventListener('click', e => {
       const link = e.target.closest('a');
       if (!link || modified(e)) return;
@@ -670,17 +695,100 @@
     });
   }
 
-  $('#copy').addEventListener('click',async () => {
-    try {
-      await navigator.clipboard.writeText('areadelucha@gmail.com');
-      $('#aviso').textContent = 'Correo copiado';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents($('.contact-links a'));
-      const selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      $('#aviso').textContent = 'Seleccioná Copiar para guardar el correo.';
+  // La tira táctil conserva las tres biografías abiertas y el orden del documento.
+  function setupProfiles() {
+    const nav = $('.elegir-perfil'), row = $('.team');
+    if (!nav || !row || !window.CSS?.supports('scroll-snap-type:x mandatory')) return;
+    const buttons = $$('button',nav), profiles = $$('details',row);
+    const compact = () => nav.offsetWidth > 0;
+    let active = 0, frame = 0;
+    function mark(i) {
+      active = i;
+      buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(i===n)));
     }
-  });
+    function go(i,instant) {
+      const left = profiles[i].getBoundingClientRect().left - row.getBoundingClientRect().left;
+      row.scrollTo({left:row.scrollLeft+left,behavior:instant?'instant':motion()});
+    }
+    buttons.forEach((btn,i)=>{
+      btn.addEventListener('click',e=>{
+        profiles[i].open = true;
+        go(i,false);
+        if (!e.detail) $('summary',profiles[i]).focus({preventScroll:true});
+      });
+    });
+    row.addEventListener('scroll',()=>{
+      if (frame) return;
+      frame = requestAnimationFrame(()=>{
+        frame=0;
+        if (!compact()) return;
+        const step = profiles[1].getBoundingClientRect().left - profiles[0].getBoundingClientRect().left;
+        if (step>0) mark(Math.max(0,Math.min(profiles.length-1,Math.round(row.scrollLeft/step))));
+      });
+    },{passive:true});
+    row.addEventListener('focusin', e=>{
+      const i = profiles.indexOf(e.target.closest('details'));
+      if (i>=0 && compact() && e.target.matches(':focus-visible')) go(i,true);
+    });
+    nav.hidden = false;
+    row.classList.add('deslizable');
+    function align() {
+      const i = profiles.indexOf(document.activeElement?.closest('details'));
+      if (compact()) go(i>=0 ? i : active,true);
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(align).observe(row);
+    else addEventListener('resize',align);
+  }
+  setupProfiles();
+
+  // La web propone solo texto fijo. El visitante lo completa y lo envía en su propia app.
+  async function copyText(source,notice,what) {
+    const text = source.textContent.trim();
+    notice.textContent = '';
+    try {
+      await navigator.clipboard.writeText(text);
+      if (source.textContent.trim()===text) notice.textContent=what+' copiado';
+    } catch {
+      if (!source.getClientRects().length || source.textContent.trim()!==text) return;
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      notice.textContent = 'Seleccioná Copiar para guardar el '+what.toLowerCase()+'.';
+    }
+  }
+  const mail = $('.contact-links a[href^="mailto:"]');
+  $('#copy').addEventListener('click',()=>copyText(mail,$('#aviso'),'Correo'));
+  const proposals = $('.propuestas');
+  if (proposals) {
+    const texts = new Map([
+      ['cobertura',['Invitación a cubrir un torneo',
+        '¡Hola, Área de Lucha! Queremos invitarlos a cubrir [torneo] de [deporte] el [fecha y hora] en [lugar y ciudad]. Participan [atletas o equipos]. Nos gustaría que cuenten [historia].']],
+      ['entrevista',['Propuesta de entrevista',
+        '¡Hola, Área de Lucha! Les propongo entrevistar a [nombre], de [deporte o club]. Me gustaría que le pregunten por [tema] porque [motivo].']],
+      ['invitado',['Quiero participar en el programa',
+        '¡Hola, Área de Lucha! Soy [nombre] y practico [deporte]. Me gustaría participar en el programa para contar [experiencia]. Estoy en [ciudad].']]
+    ]);
+    const area = $('#borrador'), message = $('#texto-propuesta'), notice = $('#aviso-propuesta');
+    const controls = $$('[data-motivo]',proposals), draft = $('a',area);
+    function choose(key) {
+      const data = texts.get(key);
+      controls.forEach(btn=>btn.setAttribute('aria-expanded',String(key===btn.dataset.motivo)));
+      notice.textContent = '';
+      area.hidden = !data;
+      message.textContent = data ? data[1] : '';
+      if (!data) {draft.removeAttribute('href');return;}
+      draft.href = mail.href + '?subject=' + encodeURIComponent(data[0]) + '&body=' + encodeURIComponent(data[1]);
+    }
+    controls.forEach(btn=>btn.addEventListener('click',()=>{
+      choose(btn.getAttribute('aria-expanded')==='true' ? null : btn.dataset.motivo);
+    }));
+    $$('a[data-proponer]').forEach(link=>link.addEventListener('click', e=>{
+      if (!modified(e)) choose(link.dataset.proponer);
+    }));
+    $('#copiar-texto').addEventListener('click',()=>copyText(message,notice,'Texto'));
+    $('#proponer').textContent = 'Elegí una opción para armar tu mensaje al equipo.';
+    proposals.hidden = false;
+  }
 })();
