@@ -1,0 +1,167 @@
+/* Sin JavaScript, con ahorro de datos o movimiento reducido quedan los dos enlaces originales. */
+#orbita{position:relative;isolation:isolate;display:flow-root}
+#historias{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
+.orbita-espacio,.orbita-guia,.orbita-cabecera{display:none}
+#orbita.activa{
+  --marco:max(280px,100svh - var(--header) - var(--alto-mando,0px) - var(--reserva,0px));
+  --viaje:clamp(510px,119svh,1280px);
+  height:calc(var(--marco) + var(--viaje));
+  margin-bottom:clamp(22px,4vw,68px);
+  --avance:0;--apertura:0;--guia:1;--marca:1;
+}
+@media(max-width:895px),(max-width:1366px) and (max-aspect-ratio:2/3){
+  #orbita.activa{--reserva:var(--rock-gap,0px)}
+}
+#orbita.activa #historias{top:var(--viaje)}
+.activa .orbita-escena{
+  position:sticky;top:var(--header);height:var(--marco);overflow:hidden;
+  isolation:isolate;container-type:size;
+}
+.activa .orbita-espacio{
+  display:grid;place-items:center;position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#05061299,transparent 24%,transparent 72%,#050611d9),
+   radial-gradient(ellipse at 50% 50%,#050613e8 6%,#0806196e 40%,#0403107a 85%),
+   url(/assets/cielo-adl.webp) center/cover;
+}
+.orbita-espacio:before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 24% 59%,#ea006328,transparent 46%),
+   radial-gradient(ellipse at 76% 41%,#009aff30,transparent 45%);
+}
+.orbita-espacio canvas{position:absolute;inset:0;width:100%;height:100%}
+.orbita-espacio img{
+  position:relative;width:var(--ancho-logo);height:auto;opacity:var(--marca);
+  transform:scale(calc(1 + .24 * (1 - var(--marca))));
+  filter:drop-shadow(0 0 16px #abcaff30)
+}
+.activa .orbita-cabecera{
+  position:absolute;inset:clamp(8px,2.7svh,32px) 0 auto;z-index:3;
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+}
+.orbita-cabecera h2{
+  display:flex;align-items:center;gap:.95em;font:750 clamp(12px,1.08vw,17px)/1.25 var(--body);
+  text-transform:uppercase;letter-spacing:.135em;text-shadow:0 1px 5px #000;
+}
+.orbita-cabecera a{
+  pointer-events:auto;display:flex;align-items:center;gap:.6em;min-height:44px;
+  font-size:clamp(13px,.98vw,16px);font-weight:650;color:#ecedf6;text-shadow:0 1px 4px #000;
+}
+.orbita-cabecera a:hover,.orbita-cabecera .ico{color:var(--cyan)}
+.orbita-cabecera .ico{width:1.15em;height:1.15em}
+.orbita-saltar .ico{transform:rotate(90deg)}
+#orbita:not(.abierta) .orbita-volver,#orbita.abierta .orbita-saltar{display:none}
+.activa .orbita-guia{
+  position:absolute;bottom:clamp(11px,3svh,34px);left:50%;transform:translateX(-50%);
+  display:grid;justify-items:center;gap:10px;opacity:var(--guia);pointer-events:none;
+  font-size:clamp(11px,.85vw,15px);letter-spacing:.21em;font-weight:720;text-transform:uppercase;
+  white-space:nowrap;color:#fff;
+}
+.orbita-guia i{width:100%;height:3px;background:#bacbfd36}
+.orbita-guia i:before{
+  content:"";display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--cyan));
+  transform-origin:left;transform:scaleX(calc(.045 + var(--avance)));box-shadow:0 0 9px #60faffad
+}
+.orbita-guia .ico{color:var(--cyan);width:20px;height:20px}
+/* La misma pareja de enlaces se abre desde el eje del rayo. */
+#orbita.activa .specials{
+  position:absolute;inset:0;margin:0;width:auto;display:block;pointer-events:none;
+  --borde:calc(100% - var(--apertura) * 100%);
+}
+#orbita.activa .feature{
+  position:absolute;top:0;bottom:0;min-height:0;width:56%;padding:0 var(--gutter) 7cqh;
+  border-radius:0;box-shadow:none;animation:none;align-items:flex-end;transform:none;transition:none;
+  opacity:clamp(0,var(--apertura) * 3,1);
+}
+#orbita.activa.abierta .feature{pointer-events:auto}
+#orbita.activa .judo{
+  left:0;transform:translateX(calc(-1 * var(--borde)));
+  clip-path:polygon(0 0,99.85% 0,78.4% 100%,0 100%);
+}
+#orbita.activa .bjj{
+  right:0;transform:translateX(var(--borde));justify-content:flex-end;
+  clip-path:polygon(21.6% 0,100% 0,100% 100%,.15% 100%);
+}
+#orbita.activa .feature picture{left:0;background:#070918}
+#orbita.activa .feature picture:after{
+  border-radius:0;box-shadow:none;
+  background:linear-gradient(#040513cf,transparent 25%,transparent 42%,#040514ba 80%,#030515),
+    linear-gradient(90deg,#05021256,transparent 60%);
+}
+#orbita.activa .feature img{
+  width:100%;height:100%;object-fit:cover;object-position:67% 50%;transition:filter .35s;
+  transform:scale(calc(1.14 - var(--apertura) * .14));
+}
+#orbita.activa .feature.bjj img{width:89%;margin-left:auto;object-position:50% 6%}
+#orbita.activa .feature.bjj picture{
+  background:#070918 url(/assets/cielo-adl.webp) center/cover
+}
+#orbita.activa .feature.bjj img{mask-image:linear-gradient(90deg,transparent,#000 9%)}
+#orbita.activa .feature div,#orbita.activa .feature .ico{opacity:clamp(0,calc(5 * var(--apertura) - 4),1)}
+#orbita.activa .feature div{animation:none;display:flex;flex-direction:column;gap:.25em}
+#orbita.activa .feature.bjj div{align-items:flex-end}
+#orbita.activa .feature span{font-size:clamp(11px,1.1vw,17px);letter-spacing:.18em}
+#orbita.activa .feature strong{font-size:min(12vw,22cqh);line-height:.96}
+#orbita.activa .feature .ico{
+  position:static;align-self:flex-end;padding:0;margin:0 1.1vw .75vw;
+  width:clamp(27px,3.6vw,68px);height:auto;background:none;color:var(--accent)
+}
+#orbita.activa .bjj .ico{order:-1}
+#orbita.activa .feature:is(:focus-visible,:hover) img{filter:brightness(1.15)}
+#orbita.activa .feature:focus-visible{outline:none}
+#orbita.activa .feature:focus-visible div{outline:3px solid var(--cyan);outline-offset:6px}
+.activa .specials:after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:clamp(54px,6.2vw,104px);aspect-ratio:1;border-radius:50%;
+  background:#090914 url(/assets/favicon.svg) center/94% no-repeat;
+  box-shadow:-6px 1px 32px #ff007882,6px -1px 32px #00cfff99,0 0 0 1px #ffffff70;
+  opacity:clamp(0,calc(6 * var(--apertura) - 5),1)
+}
+@container (aspect-ratio < 1/1){
+  #orbita.activa .feature{
+    inset:auto 0;width:100%;height:54%;align-items:flex-end;
+    padding-inline:var(--gutter);padding-bottom:6cqh;
+  }
+  #orbita.activa .judo{
+    top:0;transform:translateY(calc(-1 * var(--borde)));
+    clip-path:polygon(0 0,100% 0,100% 85%,0 99.8%);
+  }
+  #orbita.activa .bjj{
+    bottom:0;transform:translateY(var(--borde));padding-bottom:4cqh;
+    clip-path:polygon(0 15%,100% .2%,100% 100%,0 100%);
+  }
+  #orbita.activa .feature.bjj img{
+    width:100%;height:95%;margin-top:5cqh;object-position:50% top;
+    mask-image:linear-gradient(0deg,black 95%,transparent)
+  }
+  #orbita.activa .feature.judo img{object-position:70% 50%}
+  #orbita.activa .feature.judo picture:after{background:linear-gradient(#040513eb,transparent 32%,transparent 44%,#040514dc 94%)}
+  #orbita.activa .feature.bjj picture:after{background:linear-gradient(transparent 34%,#040514e5 95%)}
+  #orbita.activa .feature strong{font-size:min(17vw,13cqh)}
+  #orbita.activa .feature .ico{margin:0 2vw 1.2vw}
+  .activa .orbita-guia{bottom:7cqh}
+}
+@container (height < 435px) {
+  .activa .orbita-guia{display:flex;gap:6px;bottom:4px}
+  .orbita-guia i{display:none}
+  .activa .orbita-cabecera{top:1px}
+}
+@media(max-width:600px){
+  .orbita-cabecera h2{font-size:11px;letter-spacing:.08em;gap:.75em}
+  .orbita-cabecera a{font-size:12px;gap:.35em}
+}
+@media(max-width:360px){
+  .orbita-cabecera h2{font-size:10px;letter-spacing:.04em}
+  .orbita-cabecera a{font-size:11px}
+}
+@media(max-height:560px){
+  .activa .orbita-guia{display:flex;gap:6px;bottom:4px}
+  .orbita-guia i{display:none}
+  .activa .orbita-cabecera{top:1px}
+}
+@media print{
+  #orbita.activa{height:auto}
+  #orbita.activa .orbita-escena{position:static;height:auto;container-type:normal}
+  .activa :is(.orbita-espacio,.orbita-cabecera,.orbita-guia),.activa .specials:after{display:none}
+  #orbita.activa .specials{position:static;display:flex}
+  #orbita.activa .specials .feature{position:relative;clip-path:none;transform:none;opacity:1;height:180px}
+}

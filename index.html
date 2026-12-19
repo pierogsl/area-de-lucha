@@ -33,12 +33,14 @@
 <link rel="stylesheet" href="/continuidad.css?v=2">
 <link rel="stylesheet" href="/reto-adl.css?v=1">
 <link rel="stylesheet" href="/espacio.css?v=1">
+<link rel="stylesheet" href="/orbita.css?v=1">
+<script defer src="/orbita.js?v=1"></script>
 <script defer src="/espacio.js?v=1"></script>
 <script defer src="/movil.js?v=1"></script>
 <script defer src="/continuidad.js?v=1"></script>
 <script defer src="/canal.js?v=6"></script>
 <script defer src="/reto-adl.js?v=1"></script>
-<script defer src="/rock.js?v=8"></script>
+<script defer src="/rock.js?v=9"></script>
 <script defer src="/reels.js?v=3"></script>
 </head>
 <body>
@@ -349,7 +351,24 @@
       </a>
     </div>
   </section>
-  <section class="wrap specials" id="historias" aria-label="Historias del tatami">
+  <section id="orbita" aria-label="Historias del tatami">
+    <span id="historias" aria-hidden="true"></span>
+    <div class="orbita-escena">
+      <div class="orbita-cabecera wrap">
+        <h2><i class="stripes" aria-hidden="true"></i>Historias del tatami</h2>
+        <a class="orbita-saltar" href="#historias">Saltar animación <svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
+        <a class="orbita-volver" href="#orbita">Repetir <svg class="ico" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg></a>
+      </div>
+      <div class="orbita-espacio" aria-hidden="true">
+        <canvas width="1" height="1"></canvas>
+        <img src="/assets/marca.svg" width="558" height="338" alt="">
+      </div>
+      <div class="orbita-guia" aria-hidden="true">
+        <span>Deslizá para abrir</span>
+        <i></i>
+        <svg class="ico" viewBox="0 0 24 24"><path d="m5 5 7 7 7-7m-14 7 7 7 7-7"/></svg>
+      </div>
+      <div class="wrap specials">
     <a class="feature judo" href="/judo/">
       <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/judo-m.webp"><img src="/assets/judo.webp" width="1672" height="940" decoding="async" alt=""></picture>
       <div><span>Historia del</span><strong>Judo</strong></div>
@@ -360,6 +379,8 @@
       <div><span>Historia del</span><strong>BJJ</strong></div>
       <svg class="ico" aria-hidden="true"><use href="#out"/></svg>
     </a>
+      </div>
+    </div>
   </section>
   <div class="wrap" id="programas">
     <div id="buscador" hidden>

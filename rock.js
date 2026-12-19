@@ -81,7 +81,9 @@
   let index = 0, from = 0, volume = initial, muted = false, mode = 'on';
   // En el acceso a los originales, el visitante elige qué escuchar primero.
   // No persistir esta espera como preferencia para otras visitas.
-  let waitingForRock = location.hash === '#desde-instagram' || document.documentElement.dataset.entradaIg === '1';
+  // En los enlaces directos, dejar libre la escena hasta que se elija escuchar rock.
+  let waitingForRock = ['#desde-instagram','#orbita','#historias'].includes(location.hash)
+    || document.documentElement.dataset.entradaIg === '1';
   let player, api, ready = false, changing = false, automatic = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
