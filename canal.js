@@ -742,14 +742,20 @@
   setupProfiles();
 
   // La web propone solo texto fijo. El visitante lo completa y lo envía en su propia app.
+  // Un permiso pendiente de una copia anterior no debe cambiar el aviso o la selección.
+  let copyVersion = 0;
+  function resetNotices() {
+    copyVersion++;
+    $$('#aviso,#aviso-propuesta').forEach(el=>{el.textContent='';});
+  }
   async function copyText(source,notice,what) {
-    const text = source.textContent.trim();
-    notice.textContent = '';
+    resetNotices();
+    const text = source.textContent.trim(), version = copyVersion;
     try {
       await navigator.clipboard.writeText(text);
-      if (source.textContent.trim()===text) notice.textContent=what+' copiado';
+      if (version===copyVersion) notice.textContent=what+' copiado';
     } catch {
-      if (!source.getClientRects().length || source.textContent.trim()!==text) return;
+      if (version!==copyVersion || !source.getClientRects().length) return;
       const range = document.createRange();
       range.selectNodeContents(source);
       const selection = window.getSelection();
@@ -775,7 +781,7 @@
     function choose(key) {
       const data = texts.get(key);
       controls.forEach(btn=>btn.setAttribute('aria-expanded',String(key===btn.dataset.motivo)));
-      notice.textContent = '';
+      resetNotices();
       area.hidden = !data;
       message.textContent = data ? data[1] : '';
       if (!data) {draft.removeAttribute('href');return;}
