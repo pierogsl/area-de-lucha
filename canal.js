@@ -97,6 +97,46 @@
     return true;
   }
   window.adlVisor = {present, follow};
+
+  // Música y entrevistas pueden pedir la API casi a la vez. Compartir una
+  // sola carga y dejar disponible el próximo intento tras una falla de red.
+  let loading;
+  window.adlYouTube = () => {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (loading) return loading;
+    loading = new Promise((resolve,reject) => {
+      const src = 'https://www.youtube.com/iframe_api';
+      const existing = $('script[src="' + src + '"]');
+      const script = existing || document.createElement('script');
+      const previous = window.onYouTubeIframeAPIReady;
+      const limit = setTimeout(fail,12000);
+      function cleanup() {
+        clearTimeout(limit);
+        script.removeEventListener('error',fail);
+        if (window.onYouTubeIframeAPIReady === ready) window.onYouTubeIframeAPIReady = previous;
+      }
+      function fail() {
+        cleanup();
+        if (!existing) script.remove();
+        loading = null;
+        reject();
+      }
+      function ready() {
+        if (!window.YT?.Player) return fail();
+        cleanup();
+        resolve(window.YT);
+        previous?.();
+      }
+      window.onYouTubeIframeAPIReady = ready;
+      script.addEventListener('error',fail,{once:true});
+      if (!existing) {
+        script.src = src;
+        script.referrerPolicy = 'strict-origin-when-cross-origin';
+        document.head.append(script);
+      }
+    });
+    return loading;
+  };
   window.addEventListener('popstate', () => {
     const target = returning;
     returning = null;
@@ -434,6 +474,11 @@
     }
   });
   function playFrom(start, autoplay) {
+    direct.href = $('.watch',selected).href + (start ? '&t=' + start + 's' : '');
+    if (autoplay && continuidad?.seek?.(selected,start)) {
+      markChapter(start,true);
+      return;
+    }
     continuidad?.detach(selected);
     const id = selected.dataset.video;
     const url = new URL('https://www.youtube-nocookie.com/embed/' + id);
@@ -451,7 +496,6 @@
     iframe.title = title.textContent;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.src = url.href;
-    direct.href = $('.watch',selected).href + (start ? '&t=' + start + 's' : '');
     frame.replaceChildren(iframe);
     continuidad?.attach(iframe,selected,start);
     markChapter(start,true);

@@ -8,6 +8,10 @@
 .rock-bars i:nth-child(3){height:21px;animation-delay:-.22s}
 .rock-bars i:nth-child(4){height:13px;animation-delay:-.48s}
 .rock-bars i:nth-child(5){height:9px;animation-delay:-.08s}
+/* Con música activa el mismo botón muestra la acción disponible sin cambiar de ancho. */
+.can-pause .rock-bars{position:relative;justify-content:center}
+.can-pause .rock-bars i{visibility:hidden}
+.can-pause .rock-bars::after{content:"";position:absolute;box-sizing:border-box;width:.95em;height:1.12em;border-inline:.31em solid currentColor}
 @media(min-width:895px) and (max-width:1370px){
  .top .social{gap:11px}
  .top .subscribe{margin:0;padding-inline:13px}
@@ -57,7 +61,7 @@ body{padding-bottom:var(--rock-gap,0px)}
 .rock-close{color:#c1c7cf}
 .rock-close .ico{width:21px;height:21px}
 .rock-song,.rock-skip,.rock-volume{grid-column:1/-1;min-width:0}
-.rock-song{line-height:1.2;touch-action:pan-y pinch-zoom;padding:0 8px}
+.rock-song{line-height:1.2;touch-action:pan-y pinch-zoom;padding:0 8px;user-select:none}
 .rock-song a{gap:4px;min-height:24px}
 .rock-song strong{min-width:0;overflow-wrap:anywhere}
 .rock-song a:hover{color:var(--cyan)}
@@ -112,17 +116,26 @@ body{padding-bottom:var(--rock-gap,0px)}
 .compact .rock-play small{font-size:12px}
 #rock.compact .rock-list{padding:0;justify-content:center}
 #rock.compact .rock-list svg{width:20px;height:20px}
-#rock-queue{position:relative;margin:0;padding:6px;overflow-y:auto;max-height:clamp(60px,100dvh - var(--header) - var(--edge) - 230px,282px);list-style:none;scrollbar-width:thin;scrollbar-color:#616d7d #11131a;border-bottom:1px solid #353c48;overscroll-behavior:contain}
+#rock-queue{position:relative;margin:0;padding:6px;overflow-y:auto;max-height:clamp(60px,100dvh - var(--header) - var(--edge) - 280px,282px);list-style:none;scrollbar-width:thin;scrollbar-color:#616d7d #11131a;border-bottom:1px solid #353c48;overscroll-behavior:contain}
 #rock.compact #rock-queue{max-height:clamp(60px,100dvh - var(--header) - var(--edge) - 80px,282px)}
 #rock #rock-queue button{display:grid;width:100%;grid-template-columns:26px 1fr 39px;align-items:center;text-align:left;gap:8px;padding:9px 10px;line-height:1.3;border-radius:7px}
 #rock #rock-queue button:hover{background:#20242c}
-#rock-queue [aria-current]{background:#102f38;color:var(--cyan)}
+#rock-queue [aria-current]{background:linear-gradient(105deg,#103c47,#132131);color:var(--cyan)}
 #rock-queue strong,#rock-queue small{display:block}
 #rock-queue strong{font-size:15px;font-weight:710}
 #rock-queue small{margin-top:3px;color:#c0c4cf;font-size:13px}
 .rock-number,.rock-time{font-size:13px;color:var(--secondary);font-variant-numeric:tabular-nums}
 .rock-time{text-align:right}
 #rock-queue [aria-current] .rock-number{color:var(--cyan)}
+#rock.sounding [aria-current] .rock-number{
+  position:relative;justify-self:center;color:transparent;width:17px;
+  background:linear-gradient(var(--cyan) 0 0) center / 3px 100% no-repeat;
+}
+#rock.sounding [aria-current] .rock-number::before,
+#rock.sounding [aria-current] .rock-number::after{
+  content:"";position:absolute;top:19%;height:62%;width:3px;background:var(--cyan);left:1px
+}
+#rock.sounding [aria-current] .rock-number::after{left:auto;right:1px}
 
 @media(max-width:470px){
  #rock,#rock.compact{--edge:max(6px,env(safe-area-inset-bottom));right:max(6px,env(safe-area-inset-right));width:calc(100% - 12px)}
@@ -162,8 +175,31 @@ body{padding-bottom:var(--rock-gap,0px)}
  #rock:has(#rock-queue:not([hidden])){max-height:calc(100dvh - var(--edge) - 6px);z-index:11;overflow:auto}
  #rock-queue{max-height:clamp(55px,100dvh - 222px,165px)}
 }
+/* Lista y reproductor lado a lado al girar el teléfono. El video y la
+   cabecera quedan a la vista y solo se desplazan las canciones. */
+@media (min-width:550px) and (max-height:500px) and (orientation:landscape){
+ #rock:not(.compact):has(#rock-queue:not([hidden])):has(.rock-screen iframe){
+   --right:max(6px,env(safe-area-inset-right));
+   display:grid;grid-template-columns:minmax(0,1fr) clamp(362px,65vw,406px);
+   width:min(770px,100% - var(--right) - max(6px,env(safe-area-inset-left)));
+   right:var(--right);overflow:visible
+ }
+ #rock:not(.compact):has(.rock-screen iframe) #rock-queue{
+   grid-row:1;grid-column:1;height:200px;max-height:200px;
+   border-bottom:0;border-right:1px solid #354251
+ }
+ #rock .rock-status{grid-column:1/-1;grid-row:2}
+ #rock #rock-queue button{padding-inline:6px;grid-template-columns:21px minmax(0,1fr) 35px}
+ #rock-queue small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #rock-queue strong{font-size:14px}
+}
+@media (min-width:550px) and (max-width:710px) and (max-height:500px){
+ #rock #rock-queue button{grid-template-columns:18px minmax(0,1fr);gap:5px}
+ .rock-time{display:none}
+}
 @media(forced-colors:active){.rock-volume input{appearance:auto}}
 @media(prefers-reduced-motion:no-preference){
- @keyframes pulso-rock{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
- .rock-toggle.is-playing i{animation-name:pulso-rock;animation-duration:.48s;animation-iteration-count:infinite;animation-direction:alternate}
+ @keyframes pulso-rock{from{transform:scaleY(.45)}to{transform:scaleY(1.42)}}
+ #rock.sounding [aria-current] .rock-number::before{animation:pulso-rock .45s ease-in-out infinite alternate}
+ #rock.sounding [aria-current] .rock-number::after{animation:pulso-rock .63s ease-in-out -.32s infinite alternate}
 }

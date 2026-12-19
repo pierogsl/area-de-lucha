@@ -85,8 +85,9 @@
     || document.body.classList.contains('chronicle')
     || new URLSearchParams(location.search).has('video')
     || document.documentElement.dataset.entradaIg === '1'
-    || navigator.connection?.saveData === true;
-  let player, api, ready = false, changing = false, automatic = false;
+    || navigator.connection?.saveData === true
+    || ['2g','slow-2g'].includes(navigator.connection?.effectiveType);
+  let player, ready = false, changing = false, automatic = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
   function restore() {
@@ -106,7 +107,7 @@
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.innerHTML = '<span class="rock-number">' + String(i+1).padStart(2,'0') +
+    btn.innerHTML = '<span class="rock-number" aria-hidden="true">' + String(i+1).padStart(2,'0') +
       '</span><span><strong></strong><small></small></span><span class="rock-time">' + track.duration + '</span>';
     btn.querySelector('strong').textContent = track.title;
     btn.querySelector('small').textContent = artist(track);
@@ -135,16 +136,18 @@
     rows.forEach((row, i) => i === index ? row.setAttribute('aria-current','true') : row.removeAttribute('aria-current'));
     const frame = screen.querySelector('iframe');
     if (frame) frame.title = track.title + ' · ' + artist(track) + ' en YouTube';
-    if (!queue.hidden) centerRow();
+    if (!queue.hidden && !queue.contains(document.activeElement)) centerRow();
   }
-  function centerRow() {
-    const row = rows[index];
+  function centerRow(row = rows[index]) {
     queue.scrollTop = row.offsetTop - (queue.clientHeight - row.offsetHeight) / 2;
   }
-  function showList(open) {
+  function showList(open, keyboard = false) {
     queue.hidden = !open;
     list.setAttribute('aria-expanded', String(open));
-    if (open) centerRow();
+    if (open) {
+      centerRow();
+      if (keyboard) rows[index].focus({preventScroll:true});
+    }
     gap();
   }
   function save() {
@@ -211,6 +214,7 @@
     // El video de YouTube permanece visible siempre que se reproduce.
     if (mode !== 'off') panel.hidden = (small.matches || mode === 'blocked') && panel.classList.contains('compact');
     toggle.classList.toggle('is-playing', playing);
+    toggle.classList.toggle('can-pause', active);
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     button(toggle, active ? 'Pausar rock nacional' : 'Escuchar rock nacional');
     button(play, active ? 'Pausar música' : 'Reproducir música');
@@ -218,36 +222,6 @@
     gap();
   }
 
-  function youtube() {
-    if (window.YT?.Player) return Promise.resolve(window.YT);
-    if (!api) api = new Promise((resolve, reject) => {
-      const previous = window.onYouTubeIframeAPIReady;
-      const readyAPI = () => {
-        clearTimeout(limit);
-        resolve(window.YT);
-        previous?.();
-      };
-      window.onYouTubeIframeAPIReady = readyAPI;
-      const src = 'https://www.youtube.com/iframe_api';
-      const existing = document.querySelector('script[src="' + src + '"]');
-      const script = existing || document.createElement('script');
-      const fail = () => {
-        clearTimeout(limit);
-        if (!existing) script.remove();
-        if (window.onYouTubeIframeAPIReady === readyAPI) window.onYouTubeIframeAPIReady = previous;
-        api = null;
-        reject();
-      };
-      const limit = setTimeout(fail, 12000);
-      script.addEventListener('error',fail,{once:true});
-      if (!existing) {
-        script.src = src;
-        script.referrerPolicy = 'strict-origin-when-cross-origin';
-        document.head.append(script);
-      }
-    });
-    return api;
-  }
   function dispose() {
     clearTimeout(timer);
     clearTimeout(pauseTimer);
@@ -256,10 +230,10 @@
     player = null;
     ready = changing = playing = false;
     screen.replaceChildren();
-    old?.destroy?.();
+    try { old?.destroy?.(); } catch { /* El marco ya se retiró. */ }
   }
   function pause(remove = false) {
-    const focused = panel.contains(document.activeElement);
+    const focused = panel.contains(document.activeElement) && document.activeElement;
     clearTimeout(timer);
     clearTimeout(pauseTimer);
     mode = 'paused';
@@ -267,10 +241,12 @@
     playing = false;
     if (remove || !ready || changing) dispose();
     else player.pauseVideo();
+    showList(false);
     panel.classList.remove('manual');
     notify();
     paint();
-    if (focused && panel.hidden && !document.querySelector('dialog[open]')) toggle.focus({preventScroll:true});
+    if (focused && !focused.getClientRects().length && !document.querySelector('dialog[open]'))
+      (panel.hidden ? toggle : play).focus({preventScroll:true});
   }
   function close(restoreFocus = false) {
     mode = 'off';
@@ -380,7 +356,7 @@
     frame.src = url.href;
     screen.replaceChildren(frame);
     timer = setTimeout(failed, 14000);
-    youtube().then(YT => {
+    window.adlYouTube().then(YT => {
       if (!screen.contains(frame)) return;
       player = new YT.Player(frame, {events:{
         onReady() {
@@ -419,42 +395,69 @@
     if (mode === 'on') pause();
     else startTrack();
   }
-  toggle.addEventListener('click', togglePlayback);
+  toggle.addEventListener('click', e => {
+    togglePlayback();
+    if (e.detail === 0 && mode === 'on' && !panel.hidden) play.focus({preventScroll:true});
+  });
   play.addEventListener('click', togglePlayback);
   slider.addEventListener('input', () => setVolume(slider.valueAsNumber));
   mute.addEventListener('click', () => setVolume(muted ? volume : 0));
   find('.rock-close').addEventListener('click', () => close(true));
   find('.rock-prev').addEventListener('click', () => select(index-1));
   find('.rock-next').addEventListener('click', () => select(index+1));
-  list.addEventListener('click', () => showList(queue.hidden));
+  list.addEventListener('click', e => showList(queue.hidden,e.detail===0));
+  queue.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing) return;
+    const i = rows.indexOf(e.target);
+    if (i < 0) return;
+    const target = {ArrowUp:i-1,ArrowDown:i+1,Home:0,End:rows.length-1}[e.key];
+    if (target === undefined) return;
+    e.preventDefault();
+    const row = rows[Math.min(rows.length-1,Math.max(0,target))];
+    row.focus({preventScroll:true});
+    centerRow(row);
+  });
+  function leaveQueue(e) {
+    if (!queue.hidden && !panel.contains(e.target)) showList(false);
+  }
+  document.addEventListener('focusin',leaveQueue);
+  document.addEventListener('pointerdown',leaveQueue,{passive:true});
   document.addEventListener('keydown', e => {
-    if (panel.hidden || e.key !== 'Escape' || document.fullscreenElement ||
+    if (panel.hidden || e.key !== 'Escape' || e.defaultPrevented || e.isComposing || document.fullscreenElement ||
+        (!panel.contains(e.target) && e.target.closest?.('input,textarea,select,[contenteditable]')) ||
         document.querySelector('dialog[open], #menu.open')) return;
     if (!queue.hidden) { showList(false); list.focus({preventScroll:true}); }
     else close(true);
   }, true);
   let start;
   song.addEventListener('touchstart', e => {
-    start = e.touches.length === 1 && !e.target.closest('a') ? e.touches[0] : null;
+    start = e.touches.length === 1 ? e.touches[0] : null;
   }, {passive:true});
   song.addEventListener('touchend', e => {
     if (!start || e.touches.length) return;
     const dx = e.changedTouches[0].clientX - start.clientX;
     const dy = e.changedTouches[0].clientY - start.clientY;
-    if (Math.abs(dx) > 44 && Math.abs(dx) > 2 * Math.abs(dy)) select(index + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 44 && Math.abs(dx) > 2 * Math.abs(dy)) {
+      // Un deslizamiento sobre el título no debe seguir el enlace de YouTube.
+      if (e.cancelable) e.preventDefault();
+      showList(false);
+      select(index + (dx < 0 ? 1 : -1));
+    }
     start = null;
-  }, {passive:true});
+  }, {passive:false});
   song.addEventListener('touchcancel', () => {start = null;}, {passive:true});
   if ('ResizeObserver' in window) new ResizeObserver(gap).observe(panel);
   else window.addEventListener('resize',gap);
 
   function interrupt() {
     if (panel.hidden) return;
-    showList(false);
     if (mode === 'on' || !panel.classList.contains('compact')) pause(true);
+    else showList(false);
   }
   document.addEventListener('click', e => {
-    if (e.target.closest('a.watch, a.chapter-hit, .marks a, a.short-link, .rock-song a, .ig-ver, .ig-autor, .ig-mas a')) interrupt();
+    const link = e.target.closest('a');
+    if (e.target.closest('.ig-ver, .ig-autor, .ig-mas a') ||
+        (link?.hostname === 'www.youtube.com' && /^\/(watch|playlist|shorts\/|@areadelucha\/videos)/.test(link.pathname))) interrupt();
   }, true);
   document.querySelectorAll('#player,#ig-viewer').forEach(dialog => {
     dialog.addEventListener('beforetoggle', e => { if (e.newState === 'open') interrupt(); });

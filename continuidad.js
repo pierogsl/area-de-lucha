@@ -2,38 +2,6 @@
 (() => {
   'use strict';
   const key = 'adl-continuar-v1';
-  const apiURL = 'https://www.youtube.com/iframe_api';
-  // Comparte la API si el reproductor de rock ya la inició. Este módulo
-  // sólo la solicita cuando el visitante elige reproducir un episodio.
-  let loading;
-  function youtube(){
-    if (window.YT?.Player) return Promise.resolve(window.YT);
-    if (loading) return loading;
-    loading = new Promise((resolve,reject) => {
-      const prior = window.onYouTubeIframeAPIReady;
-      const existing = document.querySelector('script[src="' + apiURL + '"]');
-      const script = existing || document.createElement('script');
-      const timeout = setTimeout(fail,12000);
-      function fail(){
-        clearTimeout(timeout);
-        loading = null;
-        if (!existing) script.remove();
-        reject();
-      }
-      window.onYouTubeIframeAPIReady = () => {
-        clearTimeout(timeout);
-        resolve(window.YT);
-        prior?.();
-      };
-      script.addEventListener('error',fail,{once:true});
-      if (!existing) {
-        script.referrerPolicy = 'strict-origin-when-cross-origin';
-        script.src = apiURL;
-        document.head.append(script);
-      }
-    });
-    return loading;
-  }
   const related = {
     '9G58E5zS75c':'_xyg6_wNTxQ', // MMA y BJJ
     '_xyg6_wNTxQ':'9G58E5zS75c',
@@ -105,6 +73,7 @@
     notice.setAttribute('role','status');
     anchor.before(saved,notice);
     const frame = document.getElementById('frame');
+    const direct = document.getElementById('direct');
     const next = element('div','adl-end');
     next.setAttribute('aria-live','polite');
     const bar = element('div','adl-moment');
@@ -112,7 +81,6 @@
     share.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8 10.5 15 6.6M8 13.5 15 17.4"/></svg>';
     const action = element('span','');
     const stamp = element('span','adl-time');
-    stamp.setAttribute('aria-hidden','true');
     share.append(action,stamp);
     const status = element('span','adl-share-state');
     status.setAttribute('role','status');
@@ -205,6 +173,29 @@
       if ((event.key === key || event.key === null) && !player.open) render();
     });
     let active, watched = 0;
+    function setMoment(session,seconds){
+      session.moment = seconds;
+      updateWhatsapp(session);
+      timeChanged?.(session.item.card,seconds);
+      stamp.textContent = time(seconds);
+    }
+    function seek(article,seconds){
+      const session = active;
+      if (!session?.ready || session.item.card !== article || !frame.contains(session.iframe)) return false;
+      const yt = session.api;
+      try {
+        const id = yt.getVideoData?.()?.video_id;
+        if ((id && id !== session.item.id) || typeof yt.seekTo !== 'function' || typeof yt.playVideo !== 'function') return false;
+        // La API puede seguir devolviendo el segundo anterior al cambiar de
+        // capítulo. Compartir de inmediato el punto elegido, incluso en pausa.
+        resetActions(session);
+        session.pending = {seconds,since:performance.now()};
+        setMoment(session,seconds);
+        yt.seekTo(seconds,true);
+        yt.playVideo();
+        return true;
+      } catch { return false; } // El enlace nativo con start sigue disponible.
+    }
     function tick(session,flush=false){
       if (session !== active || !session.ready) return;
       const yt = session.api;
@@ -219,12 +210,16 @@
       if (!Number.isFinite(at) || at<0 || !Number.isFinite(duration) || duration<=0) return;
       const now = performance.now();
       const seconds = Math.floor(at);
-      if (seconds !== session.moment) {
-        session.moment = seconds;
-        updateWhatsapp(session);
-        timeChanged?.(session.item.card,seconds);
+      if (session.pending) {
+        const jump = session.pending;
+        const elapsed = (now-jump.since)/1000;
+        if (elapsed < 5 && (at < jump.seconds || at >= jump.seconds+1+elapsed*2)) return;
+        session.pending = null;
+        // No contar como reproducción los segundos atravesados por el salto.
+        session.lastAt = at;
+        session.lastTime = now;
       }
-      stamp.textContent = time(seconds);
+      if (seconds !== session.moment || !stamp.textContent) setMoment(session,seconds);
       if (session.playing) {
         // Un salto de capítulo o de barra no equivale a tiempo reproducido.
         const elapsed = (now-session.lastTime)/1000;
@@ -267,26 +262,45 @@
       clearInterval(prev.timer);
       try { prev.api?.destroy(); } catch {}
     }
-    function attach(iframe,article,start){
-      const item = catalog.get(article.dataset.video);
-      const session = active = {item,moment:start,storedAt:0,playing:false};
+    function resetActions(session){
+      session.selection = {};
+      direct.hidden = false;
       next.replaceChildren();
       status.textContent = '';
       manual.hidden = true;
+    }
+    function attach(iframe,article,start){
+      const item = catalog.get(article.dataset.video);
+      const session = active = {iframe,item,moment:start,storedAt:0,playing:false};
+      resetActions(session);
+      if (start) session.pending = {seconds:start,since:performance.now()};
       updateWhatsapp(session);
       action.textContent = start ? 'Compartir desde' : 'Compartir video';
       stamp.textContent = start ? time(start) : '';
-      youtube().then(YT=>{
+      window.adlYouTube().then(YT=>{
         if (session !== active || !frame.contains(iframe)) return;
         session.api = new YT.Player(iframe,{events:{
           onReady(event){
-            if (session !== active) return;
+            if (session !== active || session.failed) return;
             session.api = event.target;
             session.ready = true;
             action.textContent = 'Compartir desde';
             state(session,event.target.getPlayerState());
           },
-          onStateChange(event){ if (session.ready) state(session,event.data); }
+          onStateChange(event){ if (session.ready) state(session,event.data); },
+          onError(){
+            if (session !== active) return;
+            session.failed = true;
+            session.ready = session.playing = false;
+            clearInterval(session.timer);
+            // Acercar la salida al error y no mostrar dos veces la misma acción.
+            direct.hidden = true;
+            const link = element('a','text-link','Abrir en YouTube');
+            link.href = item.card.querySelector('.watch').href + (session.moment ? '&t='+session.moment+'s' : '');
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            next.replaceChildren(element('span','','El video no se pudo reproducir acá.'),link);
+          }
         }});
       }).catch(()=>{}); // El iframe nativo sigue siendo reproducible.
     }
@@ -309,6 +323,8 @@
     share.addEventListener('click',async()=>{
       const session = active;
       if (!session) return;
+      const selection = session.selection;
+      const current = () => active === session && session.selection === selection;
       tick(session);
       const {url,at} = shareURL(session);
       status.textContent = '';
@@ -317,13 +333,13 @@
         try {
           await navigator.share({title:session.item.title + ' · Área de Lucha',url:url.href});
           return;
-        } catch (err) { if (err.name === 'AbortError' || active !== session) return; }
+        } catch (err) { if (err.name === 'AbortError' || !current()) return; }
       }
       try {
         await navigator.clipboard.writeText(url.href);
-        if (active === session) status.textContent = 'Enlace copiado · ' + time(at);
+        if (current()) status.textContent = 'Enlace copiado · ' + time(at);
       } catch {
-        if (active !== session) return;
+        if (!current()) return;
         manual.hidden = false;
         manual.value = url.href;
         status.textContent = 'Seleccioná Copiar para compartir el enlace.';
@@ -331,6 +347,6 @@
         manual.select();
       }
     });
-    return {attach,detach};
+    return {attach,detach,seek};
   };
 })();
