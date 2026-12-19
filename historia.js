@@ -12,9 +12,53 @@
     document.documentElement.classList.add('pantalla-amplia');
   }
 
+  // Una misma preferencia de lectura para Judo y BJJ, sin registrar las páginas visitadas.
+  const size = bar.querySelector('.tamano');
+  const key = 'adl-texto-grande';
+  function setSize(large) {
+    document.body.classList.toggle('texto-grande',large);
+    size.setAttribute('aria-pressed',String(large));
+    size.title = large ? 'Volver al tamaño original' : 'Agrandar el texto';
+  }
+  if (size) {
+    size.hidden=false;
+    try { setSize(localStorage.getItem(key)==='1'); } catch {}
+    size.addEventListener('click',()=>{
+      // Conservar la parte del párrafo que se está leyendo, aun en un capítulo largo.
+      const line=bar.getBoundingClientRect().bottom+16;
+      const anchor=Array.from(document.querySelectorAll('.milestone h2,.body-copy p,.quiz h2,.quiz p,.dojo p'))
+        .find(el=>el.getBoundingClientRect().bottom>line);
+      const before=anchor?.getBoundingClientRect();
+      const large=size.getAttribute('aria-pressed')!=='true';
+      setSize(large);
+      measure();
+      if (before && before.top<innerHeight && before.height>0) {
+        const after=anchor.getBoundingClientRect();
+        const fraction=Math.max(0,(line-before.top)/before.height);
+        const shift=after.top-before.top+(after.height-before.height)*fraction;
+        if (shift) scrollBy({top:shift,behavior:'instant'});
+      }
+      try { if(large) localStorage.setItem(key,'1'); else localStorage.removeItem(key); } catch {}
+    });
+  }
+
+  // Si los nombres de los seis años ya no caben, usar dos filas sin acortar los años.
+  const dates=bar.querySelector('.wrap');
+  const names=links.map(link=>link.querySelector('small'));
+  function dateLayout() {
+    const gap=parseFloat(getComputedStyle(dates).columnGap)||0;
+    const title=dates.querySelector('strong');
+    const space=dates.clientWidth-(size?.offsetWidth||0)-gap*links.length-(title?.offsetWidth||0);
+    const widest=Math.max(...names.map(el=>el.offsetWidth));
+    bar.classList.toggle('doble',space>0 && (widest+2)*links.length>space);
+    const margin=getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0;
+    document.body.style.setProperty('--alto-fechas',margin+'px');
+  }
+
   // Progreso propio de cada capítulo. Las posiciones sólo cambian con el diseño.
   let active = -1, pending = false, bounds = [], offset = 0, progress = -1;
   function measure() {
+    dateLayout();
     offset = head.offsetHeight + (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0);
     bounds = steps.map(el => {
       const box = el.getBoundingClientRect();
@@ -49,8 +93,12 @@
   addEventListener('resize', measure);
   addEventListener('pageshow', measure);
   if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(measure);
-    [head, bar, ...steps, document.querySelector('.cover')].forEach(el => observer.observe(el));
+    let frame;
+    const observer = new ResizeObserver(()=>{
+      cancelAnimationFrame(frame);
+      frame=requestAnimationFrame(measure);
+    });
+    [head, bar, size, ...names, ...steps, document.querySelector('.cover')].filter(Boolean).forEach(el => observer.observe(el));
   }
   document.fonts?.ready.then(measure);
   measure();

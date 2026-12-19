@@ -16,18 +16,71 @@
   menuBtn.addEventListener('click', () => {
     const show = !menu.classList.contains('open');
     toggleMenu(show);
-    if (show) $('a', menu).focus({preventScroll:true});
+    if (show) {
+      menu.scrollTop = 0;
+      $('a', menu).focus({preventScroll:true});
+    }
   });
-  header.addEventListener('click', e => { if (e.target.closest('a')) toggleMenu(false); });
-  document.addEventListener('click', e => { if (!header.contains(e.target)) toggleMenu(false); });
-  document.addEventListener('focusin', e => { if (!header.contains(e.target)) toggleMenu(false); });
+  // El logo y el reproductor comparten la cabecera pero están fuera del menú.
+  // Al cambiar de ancho el navegador puede enfocar el body antes de avisar.
+  let menuFocus = null, lastLink = null;
+  document.addEventListener('focusin', e => {
+    if (menu.contains(e.target)) {
+      menuFocus = lastLink = e.target;
+    } else if (menuBtn.contains(e.target)) {
+      menuFocus = menuBtn;
+    } else {
+      menuFocus = null;
+      if (menu.classList.contains('open')) toggleMenu(false);
+    }
+  });
+  header.addEventListener('focusout', e => {
+    if (e.target === menuFocus && (e.relatedTarget || e.target.getClientRects().length)) menuFocus = null;
+  });
+  document.addEventListener('click', e => {
+    if (!menu.classList.contains('open') || menuBtn.contains(e.target)) return;
+    if (!menu.contains(e.target) || e.target.closest('a')) {
+      menuFocus = null;
+      toggleMenu(false);
+    }
+  });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && menu.classList.contains('open')) {
       toggleMenu(false);
       menuBtn.focus();
     }
   });
-  small.addEventListener('change', () => toggleMenu(false));
+  const topBar = $('.top', header), brand = $('.logo', topBar), social = $('.social', topBar);
+  const rockText = $('#rock-toggle > span:last-child');
+  let folded = small.matches;
+  // Medir los enlaces también cuando el visitante amplía el texto o su espaciado.
+  function fitMenu() {
+    const gap = parseFloat(getComputedStyle(topBar).columnGap) || 0;
+    const room = topBar.clientWidth - brand.offsetWidth - social.offsetWidth - gap * 2;
+    if (small.matches && rockText) {
+      const missing = topBar.classList.contains('rock-icono') ?
+        rockText.offsetWidth + parseFloat(getComputedStyle(rockText.parentElement).columnGap) : 0;
+      topBar.classList.toggle('rock-icono', room - missing < menuBtn.offsetWidth - 4);
+    } else if (topBar.classList.contains('rock-icono')) {
+      topBar.classList.remove('rock-icono');
+    }
+    if (!small.matches && menu.classList.contains('open')) return;
+    const crowded = !small.matches && menu.scrollWidth > room + 1;
+    const next = small.matches || crowded;
+    const focused = document.activeElement === document.body ? menuFocus : document.activeElement;
+    topBar.classList.toggle('plegada', crowded);
+    if (next === folded) return;
+    folded = next;
+    toggleMenu(false);
+    if (folded && menu.contains(focused)) menuBtn.focus({preventScroll:true});
+    if (!folded && focused === menuBtn) {
+      (lastLink || $('a[aria-current]', menu) || $('a', menu)).focus({preventScroll:true});
+    }
+  }
+  small.addEventListener('change', () => {
+    toggleMenu(false);
+    fitMenu();
+  });
   let current = -1, pending = false;
   function markSection() {
     pending = false;
@@ -50,6 +103,18 @@
 
 
   root.classList.add('enhanced');
+  fitMenu();
+  if ('ResizeObserver' in window) {
+    let fitFrame;
+    const fit = new ResizeObserver(()=>{
+      cancelAnimationFrame(fitFrame);
+      fitFrame=requestAnimationFrame(fitMenu);
+    });
+    [topBar, brand, menu, social, rockText].filter(Boolean).forEach(el=>fit.observe(el));
+  } else {
+    addEventListener('resize',fitMenu);
+    document.fonts?.ready.then(fitMenu);
+  }
   markSection();
   window.addEventListener('pageshow',scrollUpdate);
   if ('ResizeObserver' in window) new ResizeObserver(scrollUpdate).observe(document.body);
@@ -271,6 +336,7 @@
   updateMarks();
   const rails = $$('.library').map(section => {
     const rail = $('.rail',section), cards = $$('.episode',rail);
+    rail.setAttribute('aria-describedby', 'ayuda-gesto ayuda-teclas');
     const prev = $('.back',section), next = $('.next',section), meter = $('.ruler i',section);
     const visible = () => $$('.episode:not([hidden])',rail);
     function rank(words){
@@ -324,12 +390,30 @@
     prev.addEventListener('click',()=>step(-1));
     next.addEventListener('click',()=>step(1));
     rail.addEventListener('scroll',update,{passive:true});
-    rail.addEventListener('keydown',e=>{
-      if(e.target!==rail || e.altKey || e.ctrlKey || e.metaKey) return;
-      if(e.key==='ArrowLeft' || e.key==='ArrowRight'){
-        e.preventDefault();
-        step(e.key==='ArrowLeft'?-1:1);
+    // Al tabular, el botón Guardar y la portada deben quedar juntos a la vista.
+    // Desplazar sólo esta fila. El toque y el arrastre conservan su posición.
+    rail.addEventListener('focusin',e=>{
+      const card=e.target.closest('.episode');
+      if(!card || !e.target.matches(':focus-visible') || rail.scrollWidth<=rail.clientWidth+1) return;
+      const box=card.getBoundingClientRect(),frame=rail.getBoundingClientRect();
+      if(box.left<frame.left-1 || box.right>frame.right+1){
+        rail.scrollTo({left:rail.scrollLeft+box.left-frame.left,behavior:'instant'});
       }
+    });
+    rail.addEventListener('keydown',e=>{
+      if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return;
+      const dir=e.key==='ArrowLeft'?-1:1;
+      if(e.target===rail){
+        e.preventDefault();
+        step(dir);
+        return;
+      }
+      const card=e.target.closest('.episode');
+      if(!card || rail.scrollWidth<=rail.clientWidth+1) return;
+      const shown=visible(), target=shown[shown.indexOf(card)+dir];
+      e.preventDefault();
+      if(target) $(e.target.matches('.guardar')?'.guardar':'.watch',target).focus();
     });
     // Touch and trackpads use native scroll snapping. Only a mouse needs drag support.
     let start, dragged = false;

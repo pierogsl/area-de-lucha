@@ -149,6 +149,8 @@
 .caso-texto strong{font:var(--display);color:#fff;font-size:clamp(27px,2.25vw,40px);line-height:1.06;text-transform:uppercase;text-wrap:balance}
 .caso-tipo{color:var(--cyan);font-weight:750;font-size:.8em;text-transform:uppercase;letter-spacing:.09em}
 .caso-reel .ico{width:32px;height:32px;color:var(--cyan)}
+.contact .wrap > *,.contact-links a,.caso-texto{min-width:0;overflow-wrap:anywhere}
+.contact-links .ico,.contact-links #copy{flex:none}
 .caso-reel:is(:hover,:focus-visible){border-color:var(--cyan)}
 @media(prefers-reduced-motion:no-preference){
   .caso-reel .ico{transition:transform .2s}

@@ -44,6 +44,19 @@
   addEventListener('resize',update);
   addEventListener('pageshow',update);
   if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
+  // El lector puede aumentar el tamaño de la letra hasta necesitar dos filas.
+  if ('ResizeObserver' in window) {
+    let previous;
+    const adjustDock=()=>{
+      const height=dock.offsetHeight;
+      if(height===previous)return;
+      previous=height;
+      const root=document.documentElement.style;
+      if(height)root.setProperty('--alto-mando',height+'px');
+      else root.removeProperty('--alto-mando');
+    };
+    new ResizeObserver(()=>requestAnimationFrame(adjustDock)).observe(dock);
+  }
   highlight();
 
   // El gesto lateral cambia de año. El vertical sigue desplazando la página.

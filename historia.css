@@ -262,7 +262,8 @@
  .pantalla-amplia .chronicle #entrenar{font-size:42px}
  .pantalla-amplia .chronicle .stamp .sello{width:140px}
  .pantalla-amplia .chronicle :is(.body-copy h2,.quiz h2,.diego-bio h2){font-size:42px}
- .pantalla-amplia .chronicle :is(.body-copy p,.quiz p,.quiz button,.dojo p,.local p,.cover p,.diego p,.maestros,.ig-redes p,.top #menu a,.ig-persona b,.foto strong){font-size:21px}
+ .pantalla-amplia .chronicle .top #menu a,
+ .pantalla-amplia .chronicle :is(.body-copy p,.quiz p,.quiz button,.dojo p,.local p,.cover p,.diego p,.maestros,.ig-redes p,.ig-persona b,.foto strong){font-size:21px}
  .pantalla-amplia .chronicle :is(.more h2,.dojo h2,.local h2,.ig-redes h3){font-size:58px}
 }
 @media(max-width:895px),(max-width:1366px) and (max-aspect-ratio:2/3){
@@ -276,3 +277,45 @@
 @media(forced-colors:active){
  .chronicle .years a[aria-current]{outline:2px solid Highlight;outline-offset:-2px}
 }
+
+/* La altura real de la línea de tiempo incluye la segunda fila si hace falta. */
+.chronicle .years .tamano{
+  min-width:44px;min-height:44px;align-self:center;padding:4px 6px;line-height:1;
+  font-size:17px;font-weight:730;letter-spacing:-.04em;color:#f6f6fb;
+  border-radius:9px;border:1px solid #ffffff45;background:#161921
+}
+.tamano:after{content:"+";font-size:.8em;vertical-align:top;margin-left:1px;color:var(--accent)}
+.chronicle .years .tamano:is(:focus-visible,:hover){border-color:var(--accent)}
+.chronicle .years .tamano:focus-visible{outline-offset:-3px}
+.chronicle .years .tamano[aria-pressed=true]{background:var(--accent);border-color:transparent;color:#07080c}
+.tamano[aria-pressed=true]:after{content:"−";color:inherit}
+.chronicle .years a small{white-space:nowrap}
+@media(max-width:360px){
+  .chronicle .years .wrap{width:calc(100% - 6px);gap:0}
+  .chronicle .years .tamano{padding-inline:3px}
+}
+.chronicle .years .wrap{position:relative;height:auto;min-height:var(--years)}
+.chronicle .years.doble .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;row-gap:4px;padding-block:5px}
+/* Medir siempre el mismo ancho de título y separación al cambiar de fila. */
+.chronicle .years.doble strong{position:absolute;visibility:hidden;pointer-events:none}
+.chronicle .years.doble .tamano{grid-column:4;grid-row:1/3}
+.chronicle .years.doble a{padding:3px 0;min-height:44px}
+.chronicle .years.doble a small{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.chronicle .milestone{scroll-margin-top:var(--alto-fechas,var(--years))}
+.chronicle .chapters :is(a,button,input){scroll-margin-block:calc(var(--alto-fechas,var(--years)) + 10px) 14px}
+.chronicle #entrenar{scroll-margin-top:calc(var(--alto-fechas,var(--years)) + 18px)}
+.chronicle :is(.body-copy,.quiz,.dojo,.local,.maestros){min-width:0;overflow-wrap:anywhere}
+.chronicle.texto-grande :is(.body-copy p,.dojo p,.quiz p,.quiz button,.local p,.diego p,.maestros){
+  font-size:clamp(21px,1.8vw,26px);line-height:1.72;color:#f4f4fa
+}
+.chronicle.texto-grande :is(.sources a,.consulta,.pista,.compartir-historia){font-size:18px}
+.chronicle.texto-grande .quiz button[aria-pressed=true][data-correct]{color:#08090c}
+@media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
+  html:not(.pantalla-amplia) .chronicle .years .tamano{font-size:4vw;min-width:11vw;min-height:10vw}
+  html:not(.pantalla-amplia) .chronicle.texto-grande :is(.body-copy p,.dojo p,.quiz p,.quiz button,.local p,.diego p,.maestros){font-size:5vw}
+  html:not(.pantalla-amplia) .chronicle.texto-grande :is(.sources a,.consulta,.pista,.compartir-historia){font-size:4.2vw}
+  .pantalla-amplia .chronicle.texto-grande :is(.body-copy p,.dojo p,.quiz p,.quiz button,.local p,.diego p,.maestros){font-size:26px}
+}
+@media(min-width:701px){.chronicle.bjj .cover .wrap{padding-bottom:max(46px,3.4rem)}}
+@media(max-height:475px){html:not(.enhanced) .chronicle{--alto-fechas:0px}}
+@media(forced-colors:active){.chronicle .tamano[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}}

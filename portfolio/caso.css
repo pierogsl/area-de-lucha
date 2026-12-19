@@ -76,3 +76,11 @@ footer a{padding-block:10px}footer a:last-child{color:var(--c)}
 }
 @media(max-width:370px){.by span{display:none}.by{font-size:13px}.links{font-size:12px;gap:12px}.primary{padding:0 10px;gap:6px}.secondary{margin-left:6px}.scenes article{column-gap:11px}.scenes h3{font-size:19px}}
 @media(max-height:490px) and (orientation:landscape){.reel{width:min(190px,39vh)}figcaption{display:none}}
+/* Reservar el logo y permitir saltos si se amplía la letra del navegador. */
+header.wrap{flex-wrap:wrap;row-gap:8px;padding-block:8px}
+header.wrap > a:first-child{flex:none}
+.by,.lead > *,.scenes article > *,.credit > *{min-width:0}
+.wrap :is(h1,h2,h3,p,.by,.primary,.secondary){overflow-wrap:anywhere}
+.wrap :is(.primary,.secondary){max-width:100%}
+.wrap .secondary{max-width:calc(100% - 20px)}
+.scenes span{max-width:calc(100% - 16px);overflow-wrap:anywhere}
