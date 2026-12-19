@@ -11,7 +11,11 @@
   const strip = document.querySelector('.portadas');
   const pages = [...document.querySelectorAll('.pasos-portada button[aria-pressed]')];
   const advance = document.querySelector('.avanzar-portada');
-  const targets = sections.map(link => document.getElementById(link.dataset.zona));
+  const targets = sections.map(link => {
+    const zone=link.dataset.zona;
+    const el=zone==='historias' && !story ? document.getElementById('orbita') : document.getElementById(zone);
+    return {zone,el};
+  });
   let current, pending, index = 0;
   function highlight(){
     pending = false;
@@ -22,8 +26,8 @@
       const bounds = reels.getBoundingClientRect();
       zone = bounds.top<=mark && bounds.bottom>mark ? 'reels' : 'historias';
     } else {
-      targets.forEach(el => {
-        if (el && el.getBoundingClientRect().top<=mark) zone = el.id;
+      targets.forEach(target => {
+        if (target.el && target.el.getBoundingClientRect().top<=mark) zone=target.zone;
       });
     }
     if(current === zone) return;
@@ -88,6 +92,10 @@
     return true;
   });
   const slides = [...strip.children];
+  // Volver a Inicio desde el pie o el logotipo recupera también la primera tapa.
+  document.querySelectorAll('a[href="#inicio"]').forEach(a=>a.addEventListener('click',e=>{
+    if (mobile.matches && index && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) go(0);
+  }));
   function paint(){
     if (!strip.clientWidth || !mobile.matches) return;
     index = Math.min(pages.length-1, Math.max(0, Math.round(strip.scrollLeft/strip.clientWidth)));

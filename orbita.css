@@ -1,3 +1,4 @@
+html.ancla-inicial{scroll-behavior:auto}
 /* Sin JavaScript, con ahorro de datos o movimiento reducido quedan los dos enlaces originales. */
 #orbita{position:relative;isolation:isolate;display:flow-root}
 #historias{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
@@ -44,8 +45,10 @@
 }
 .orbita-cabecera a{
   pointer-events:auto;display:flex;align-items:center;gap:.6em;min-height:44px;
+  padding-inline:6px;margin-inline-end:-6px;
   font-size:clamp(13px,.98vw,16px);font-weight:650;color:#ecedf6;text-shadow:0 1px 4px #000;
 }
+.orbita-cabecera a:focus-visible{outline-offset:-2px;border-radius:4px}
 .orbita-cabecera a:hover,.orbita-cabecera .ico{color:var(--cyan)}
 .orbita-cabecera .ico{width:1.15em;height:1.15em}
 .orbita-saltar .ico{transform:rotate(90deg)}
@@ -108,7 +111,13 @@
 #orbita.activa .bjj .ico{order:-1}
 #orbita.activa .feature:is(:focus-visible,:hover) img{filter:brightness(1.15)}
 #orbita.activa .feature:focus-visible{outline:none}
-#orbita.activa .feature:focus-visible div{outline:3px solid var(--cyan);outline-offset:6px}
+#orbita.activa .feature:focus-visible div{outline:3px solid var(--cyan);outline-offset:6px;opacity:1}
+/* Cuando se pierde WebGL o cambia el contraste, el texto de los enlaces
+   está disponible en el primer cuadro, sin esperar la animación de portada. */
+#orbita:not(.activa) .feature div{animation:none}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){
+  #orbita .feature:is(:focus-visible,:hover,:active) :is(img,.ico),#orbita .feature:active{transform:none}
+}
 .activa .specials:after{
   content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:clamp(54px,6.2vw,104px);aspect-ratio:1;border-radius:50%;
@@ -152,6 +161,8 @@
 @media(max-width:360px){
   .orbita-cabecera h2{font-size:10px;letter-spacing:.04em}
   .orbita-cabecera a{font-size:11px}
+  #orbita.activa .feature span{font-size:10px;letter-spacing:.11em}
+  #orbita.activa .feature:focus-visible div{outline-offset:3px}
 }
 @media(max-height:560px){
   .activa .orbita-guia{display:flex;gap:6px;bottom:4px}

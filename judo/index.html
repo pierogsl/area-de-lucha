@@ -13,9 +13,9 @@
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=2">
 <link rel="stylesheet" href="/tatami.css?v=4">
-<link rel="stylesheet" href="/rock.css?v=3">
-<link rel="stylesheet" href="/historia.css?v=4">
-<link rel="stylesheet" href="/reels.css?v=2">
+<link rel="stylesheet" href="/rock.css?v=4">
+<link rel="stylesheet" href="/historia.css?v=5">
+<link rel="stylesheet" href="/reels.css?v=4">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Área de Lucha">
 <meta property="og:locale" content="es_AR">
@@ -29,11 +29,11 @@
 <link rel="stylesheet" href="/movil.css?v=1">
 <link rel="stylesheet" href="/espacio.css?v=1">
 <script defer src="/espacio.js?v=1"></script>
-<script defer src="/movil.js?v=1"></script>
-<script defer src="/canal.js?v=5"></script>
-<script defer src="/rock.js?v=5"></script>
-<script defer src="/reels.js?v=2"></script>
-<script defer src="/historia.js?v=3"></script>
+<script defer src="/movil.js?v=2"></script>
+<script defer src="/canal.js?v=7"></script>
+<script defer src="/rock.js?v=10"></script>
+<script defer src="/reels.js?v=4"></script>
+<script defer src="/historia.js?v=4"></script>
 </head>
 <body class="chronicle judo">
 <div class="cielo-adl" aria-hidden="true"></div>
@@ -91,26 +91,34 @@
         <img src="/assets/judo.webp" alt="Ilustración de dos judocas durante una proyección sobre un fondo de tinta roja." width="1672" height="940" fetchpriority="high">
       </picture>
       <div class="wrap">
-        <a class="home-link" href="/#historias"><svg class="ico" aria-hidden="true"><use href="#go"/></svg> Historias del tatami</a>
+        <a class="home-link" href="/#historias" aria-label="Volver a Historias del tatami"><svg class="ico" aria-hidden="true"><use href="#go"/></svg><span>Historias del tatami</span></a>
         <h1 id="principal">Historia del<br><em>Judo</em></h1>
         <p>Nueve alumnos en un templo de Tokio. Siete argentinas que se pagaron el viaje a un Mundial. ¿Qué une esas dos historias?</p>
-        <a class="downlink" href="#h1882"><svg class="ico" aria-hidden="true"><use href="#go"/></svg> Recorré los seis momentos</a>
+        <div class="entradas">
+          <a class="downlink" href="#h1882"><svg class="ico" aria-hidden="true"><use href="#go"/></svg> Leer la historia</a>
+          <a class="destino" href="#fotos-judo"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.8"/></svg> Judo en Lanús</a>
+        </div>
       </div>
     </header>
     <div class="years" aria-label="Línea de tiempo" role="navigation">
       <div class="wrap">
         <strong>Judo</strong>
-        <a href="#h1882" aria-label="1882 · Un dojo en un templo">1882</a>
-        <a href="#h1906" aria-label="1906 · El maestro que enseñaba con dibujos">1906</a>
-        <a href="#h1922" aria-label="1922 · ¿Qué se lleva tu compañero?">1922</a>
-        <a href="#h1964" aria-label="1964 · Un saludo antes del festejo">1964</a>
-        <a href="#h1980" aria-label="1980 · Siete argentinas y un viaje a pulmón">1980</a>
-        <a href="#h2016" aria-label="2016 · La Peque sube al primer escalón">2016</a>
+        <a href="#h1882" aria-label="1882 · Kano. Un dojo en un templo">1882<small>Kano</small></a>
+        <a href="#h1906" aria-label="1906 · Ogata. El maestro que enseñaba con dibujos">1906<small>Ogata</small></a>
+        <a href="#h1922" aria-label="1922 · Valores. ¿Qué se lleva tu compañero?">1922<small>Valores</small></a>
+        <a href="#h1964" aria-label="1964 · Juegos. Un saludo antes del festejo">1964<small>Juegos</small></a>
+        <a href="#h1980" aria-label="1980 · Casco. Siete argentinas y un viaje a pulmón">1980<small>Casco</small></a>
+        <a href="#h2016" aria-label="2016 · Pareto. La Peque sube al primer escalón">2016<small>Pareto</small></a>
       </div>
     </div>
     <div class="chapters wrap">
       <section id="h1882" aria-labelledby="t1882" class="milestone" tabindex="-1">
-        <div class="stamp" aria-hidden="true"><span>01 / 06</span><b>1882</b></div>
+        <div class="stamp" aria-hidden="true"><span>01 / 06</span><b>1882</b>
+          <svg class="sello" viewBox="0 0 120 74" aria-hidden="true">
+            <path d="M23 33Q28 8 54 14Q41 30 23 33Z"/>
+            <path pathLength="1" d="M24 33Q46 31 60 14Q74 31 96 33L88 38H32ZM37 39V60H83V39M45 40V60M75 40V60M53 60V45H67V60M60 46V60M31 60H89M25 65H95M18 65H13M102 65H110M16 51H28M97 51H111M24 26L35 25Q47 24 56 16M64 16Q72 24 85 25L96 26"/>
+          </svg>
+        </div>
         <div class="body-copy">
           <div class="city">Tokio, Japón</div>
           <h2 id="t1882"><span class="sr">1882 · </span>Un dojo en un templo</h2>
@@ -120,7 +128,12 @@
         </div>
       </section>
       <section id="h1906" aria-labelledby="t1906" class="milestone" tabindex="-1">
-        <div class="stamp" aria-hidden="true"><span>02 / 06</span><b>1906</b></div>
+        <div class="stamp" aria-hidden="true"><span>02 / 06</span><b>1906</b>
+          <svg class="sello" viewBox="0 0 120 74" aria-hidden="true">
+            <path d="M39 18L28 39H39ZM59 10L48 35H59ZM81 18L70 35H81Z"/>
+            <path pathLength="1" d="M17 49L103 44L88 56H30ZM39 47V15L23 42H38M59 47V7L46 38H59M81 45V15L68 38H81M82 18L95 37H85M59 9H72L67 13L72 17H59M13 63Q26 58 39 63T65 63T91 63T109 62M27 68H57M85 68H96"/>
+          </svg>
+        </div>
         <div class="body-copy">
           <div class="city">Puerto Militar, Argentina</div>
           <h2 id="t1906"><span class="sr">1906 · </span>El maestro que enseñaba con dibujos</h2>
@@ -130,7 +143,12 @@
         </div>
       </section>
       <section id="h1922" aria-labelledby="t1922" class="milestone" tabindex="-1">
-        <div class="stamp" aria-hidden="true"><span>03 / 06</span><b>1922</b></div>
+        <div class="stamp" aria-hidden="true"><span>03 / 06</span><b>1922</b>
+          <svg class="sello" viewBox="0 0 120 74" aria-hidden="true">
+            <path d="M50 33L61 28L70 39L64 47Z"/>
+            <path pathLength="1" d="M9 25L41 33L52 29L68 36L77 31L111 23L112 35L77 44H63L55 41L42 44L8 37ZM43 34L52 51L31 63L24 55L43 42M78 32L68 49L89 61L96 52L77 42M46 15L42 8M60 13V6M74 15L78 8M52 29L68 49M68 37L61 27L48 34"/>
+          </svg>
+        </div>
         <div class="body-copy">
           <div class="city">Tokio, Japón</div>
           <h2 id="t1922"><span class="sr">1922 · </span>¿Qué se lleva tu compañero?</h2>
@@ -140,7 +158,12 @@
         </div>
       </section>
       <section id="h1964" aria-labelledby="t1964" class="milestone" tabindex="-1">
-        <div class="stamp" aria-hidden="true"><span>04 / 06</span><b>1964</b></div>
+        <div class="stamp" aria-hidden="true"><span>04 / 06</span><b>1964</b>
+          <svg class="sello" viewBox="0 0 120 74" aria-hidden="true">
+            <path d="M59 5L76 9L59 15ZM34 35Q60 22 86 35Q60 46 34 35Z"/>
+            <path pathLength="1" d="M12 34C12 20 108 20 108 34C108 50 12 50 12 34ZM12 34L23 52Q60 67 97 52L108 34M29 43L34 55M46 45L48 58M60 46V59M74 45L72 58M91 43L86 55M60 12V23M25 14V26M95 14V26M25 14L35 11L35 19L25 21M95 14L85 11L85 19L95 21M15 64H105"/>
+          </svg>
+        </div>
         <div class="body-copy">
           <div class="city">Tokio, Japón</div>
           <h2 id="t1964"><span class="sr">1964 · </span>Un saludo antes del festejo</h2>
@@ -150,7 +173,12 @@
         </div>
       </section>
       <section id="h1980" aria-labelledby="t1980" class="milestone" tabindex="-1">
-        <div class="stamp" aria-hidden="true"><span>05 / 06</span><b>1980</b></div>
+        <div class="stamp" aria-hidden="true"><span>05 / 06</span><b>1980</b>
+          <svg class="sello" viewBox="0 0 120 74" aria-hidden="true">
+            <path d="M61 40L77 31L70 54L63 58Z"/>
+            <path pathLength="1" d="M11 51Q33 18 52 45Q61 60 39 61Q16 59 27 45Q32 39 44 38M50 17L69 23L92 9Q101 5 104 11L78 32L71 55L62 59L61 40L48 48L39 46L42 41L34 34L40 30L49 34L61 28L44 21ZM84 47H106M83 53H98"/>
+          </svg>
+        </div>
         <div class="body-copy">
           <div class="city">Nueva York, EE. UU.</div>
           <h2 id="t1980"><span class="sr">1980 · </span>Siete argentinas y un viaje a pulmón</h2>
@@ -160,7 +188,12 @@
         </div>
       </section>
       <section id="h2016" aria-labelledby="t2016" class="milestone" tabindex="-1">
-        <div class="stamp" aria-hidden="true"><span>06 / 06</span><b>2016</b></div>
+        <div class="stamp" aria-hidden="true"><span>06 / 06</span><b>2016</b>
+          <svg class="sello" viewBox="0 0 120 74" aria-hidden="true">
+            <path d="M60 25A21 21 0 1 0 60 67A21 21 0 1 0 60 25Z"/>
+            <path pathLength="1" d="M35 7H51L65 27M85 7H69L55 27M36 7L48 29M84 7L72 29M42 46A18 18 0 1 0 78 46A18 18 0 1 0 42 46ZM38 46H25M33 32L22 26M34 59L22 65M82 46H95M87 32L98 26M86 59L98 65M54 42L60 37V54M54 54H66"/>
+          </svg>
+        </div>
         <div class="body-copy">
           <div class="city">Río de Janeiro, Brasil</div>
           <h2 id="t2016"><span class="sr">2016 · </span>La Peque sube al primer escalón</h2>
@@ -178,12 +211,17 @@
       <div role="group" aria-labelledby="question"><button type="button" aria-pressed="false">Hasta 52 kg</button><button type="button" aria-pressed="false" data-correct>Hasta 48 kg</button><button type="button" aria-pressed="false">Hasta 57 kg</button></div>
       <p role="status"></p>
       <p class="answer" hidden>Las dos compitieron en la categoría de hasta 48 kilos. Casco fue quinta en el Mundial de 1980 y Pareto ganó el oro olímpico en 2016.</p>
+      <a hidden class="pista" href="#h1980">Releé el capítulo de 1980 <svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
     </div>
   </aside>
   <section class="wrap album dojo" id="fotos-judo" aria-labelledby="lanus">
     <div class="dojo-intro">
       <h2 id="lanus">Desde <em>Lanús</em></h2>
       <p>Los tres integrantes de Área de Lucha entrenamos en el <a class="ces-link" href="https://www.instagram.com/espacio_ces/" target="_blank" rel="noopener noreferrer">Centro de Entrenamiento Sur (CES) de Lanús</a>, donde se practican judo y BJJ. El 27 de noviembre de 2026, el dojo celebró las graduaciones de judo. Los cinturones que ves en la foto reconocen el trabajo de todo un año.</p>
+      <div class="consulta">
+        <span><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.8"/></svg> Liniers 1132, Lanús</span>
+        <a href="https://www.instagram.com/ces.judo/" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#ig"/></svg> Consultá horarios en Judo CES <svg class="ico" aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
     </div>
     <div class="fotos dupla" role="group" aria-label="Fotos del CES y de Piero con enlaces a Instagram">
       <a class="foto horizontal" href="https://www.instagram.com/ces.judo/p/DgWKynqDWWn/" target="_blank" rel="noopener noreferrer">
@@ -283,7 +321,7 @@
     <h2>Seguí leyendo</h2>
 
     <a class="feature bjj" href="/bjj/">
-      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/bjj-m.webp?v=4"><img src="/assets/bjj.webp?v=4" width="1354" height="1682" decoding="async" alt=""></picture>
+      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/bjj-m.webp?v=4"><img src="/assets/bjj.webp?v=4" width="1354" height="1682" loading="lazy" decoding="async" alt=""></picture>
       <div><span>Historia del</span><strong>BJJ</strong></div>
       <svg class="ico" aria-hidden="true"><use href="#out"/></svg>
     </a>

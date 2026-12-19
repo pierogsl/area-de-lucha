@@ -1,0 +1,134 @@
+/* Catálogo de la portada. La búsqueda y las selecciones comparten los dos carruseles. */
+#buscador {
+  display:grid;grid-template-columns:minmax(0,480px) auto;
+  gap:14px 22px;align-items:center;justify-content:space-between;
+  padding-block:20px 0;border-bottom:0
+}
+#buscador .search{width:100%;border-radius:9px;background:#10131be8}
+#buscador .search input{appearance:auto;line-height:1.15;height:100%;font-size:16px}
+#buscador .search input::-webkit-search-cancel-button{cursor:pointer}
+#buscador .temas{
+  grid-column:1/-1;display:flex;align-items:center;gap:clamp(15px,2.1vw,34px);
+  overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;
+  border-bottom:1px solid #ffffff2e;min-width:0;scroll-padding-inline:10px;
+  scroll-snap-type:x proximity
+}
+.temas::-webkit-scrollbar{display:none}
+.temas button{
+  display:inline-flex;align-items:center;flex:none;gap:7px;
+  min-height:46px;white-space:nowrap;position:relative;line-height:1.25;
+  font-size:15px;font-weight:660;color:#bcc3d0;padding-inline:2px;scroll-snap-align:start
+}
+.temas button:after{
+  content:"";height:3px;position:absolute;inset:auto 0 0;transform:scaleX(0);background:var(--cyan)
+}
+.temas .ico{width:17px;height:17px}
+.temas button:hover{color:white}
+.temas button[aria-pressed=true]{color:var(--cyan)}
+.temas button[aria-pressed=true]:after{transform:none}
+.temas button:focus-visible,.guardar:focus-visible{outline-offset:-3px}
+#total-lista{
+  font-size:12px;border-radius:6px;min-width:21px;text-align:center;padding:3px 5px;
+  line-height:1.3;background:#26303f;font-variant-numeric:tabular-nums
+}
+.temas button[aria-pressed=true] #total-lista{color:#041215;background:var(--cyan)}
+#conteo{font-variant-numeric:tabular-nums;color:var(--paper)}
+#estado-lista{grid-column:1/-1;color:#bfc6d6;font-size:14px;line-height:1.35}
+#estado-lista:empty{display:none}
+/* Al guardar desde otra sección el lector anuncia la confirmación sin mover las filas. */
+#buscador:not(:has([data-tema="lista"][aria-pressed=true])) .estado-lista{
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap
+}
+#programas:has(.programs[hidden]){padding-bottom:0}
+#programas:has(.programs[hidden]) + #coberturas{padding-top:clamp(20px,2vw,34px);background:none}
+#programas.con-seleccion .note,#programas.con-seleccion + #coberturas .extras{display:none}
+#programas.con-seleccion:has(.programs:not([hidden])){padding-bottom:24px}
+/* Las elecciones forman una cola corta de lectura vertical. No hay que
+   recorrer carruseles para encontrar una segunda selección. */
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .rail {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));
+  grid-auto-flow:row;overflow:visible;gap:12px 32px;margin:0;padding:0;scroll-snap-type:none
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) :is(.controls,.ruler,.episode>p,.episode>.short-link,.topic time){display:none}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .episode{
+  display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;
+  padding-block:8px;border-top:1px solid var(--line)
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .watch{
+  display:grid;grid-template-columns:clamp(90px,26vw,140px) minmax(0,1fr);
+  grid-template-rows:auto auto;column-gap:clamp(10px,2vw,18px);row-gap:6px;align-items:center
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .thumb{grid-row:1/3;border-radius:8px}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .thumb time{
+  right:3px;bottom:3px;font-size:11px;padding:4px;background:#04060bed
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .watch-play{display:none}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .topic{
+  align-self:end;margin:0;font-size:11px;letter-spacing:.09em;line-height:1.2
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) h3{
+  align-self:start;font-size:clamp(15px,2.8vw,20px);line-height:1.2;text-wrap:pretty
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .guardar{
+  position:relative;top:auto;right:auto;grid-column:2;grid-row:1
+}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .guardar .ico{width:19px;height:19px}
+:is(#programas.vista-lista,#programas.vista-lista + #coberturas) .chapter-hit{
+  grid-column:1/-1;min-height:44px;align-items:center
+}
+#programas.vista-lista .programs,#programas.vista-lista + #coberturas{padding-top:18px}
+#programas.vista-lista + #coberturas{background:none}
+#programas.vista-lista:has(.programs:not([hidden])){padding-bottom:0}
+#programas .empty{margin:26px 0 42px;font-size:17px;text-wrap:pretty}
+#programas .empty button{font-weight:700;min-height:44px;text-underline-offset:4px}
+.rail .episode{position:relative}
+.guardar{
+  position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;
+  border-radius:50%;color:white;isolation:isolate
+}
+.guardar:before{
+  content:"";position:absolute;inset:4px;background:#070912d9;
+  border:1px solid #ffffff61;border-radius:inherit;z-index:-1
+}
+.guardar .ico{width:19px;height:19px;stroke-width:2}
+.guardar:hover:before,.guardar:focus-visible:before{border-color:var(--cyan);background:#071b22}
+.guardar[aria-pressed=true] .ico{fill:var(--cyan);color:var(--cyan)}
+.guardar[aria-pressed=true]:before{border-color:var(--cyan);background:#07151c}
+@media(prefers-reduced-motion:no-preference){
+  .temas button:after{transition:transform .19s ease}
+  .guardar[aria-pressed=true] .ico{animation:guardado .26s ease-out}
+  @keyframes guardado{50%{transform:translateY(-2px) scale(1.18)}}
+}
+@media(max-width:895px),(max-width:1366px) and (max-aspect-ratio:2/3){
+  #buscador{grid-template-columns:minmax(0,1fr);gap:7px;padding-top:0;padding-bottom:10px}
+  #buscador .temas{margin-right:calc(0px - var(--gutter));padding-right:var(--gutter);gap:clamp(16px,4.5vw,27px)}
+  #buscador .search{gap:8px;padding-inline:12px}
+  #buscador .search .ico{flex-shrink:0}
+  #buscador .search input::placeholder{font-size:clamp(13px,3.65vw,16px)}
+  .temas button{font-size:14px}
+  #ayuda-gesto,#conteo{min-height:22px;line-height:22px}
+  #programas:has(.programs[hidden]) + #coberturas{padding-top:7px}
+  .guardar{top:3px;right:3px}
+}
+@media(max-width:370px){
+  #buscador .search{padding-inline:9px}
+  #buscador .search input::placeholder{font-size:13px}
+}
+@media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
+  #buscador .search input,#buscador .search input::placeholder,.temas button,#estado-lista{font-size:clamp(17px,3.5vw,31px)}
+  .temas button{min-height:10vw}
+  .temas .ico,.guardar .ico{width:4.7vw;height:4.7vw}
+  #total-lista{font-size:3vw;padding:0.5vw 1.5vw}
+  .guardar{width:10vw;height:10vw;right:1vw;top:1vw}
+  :is(#programas.vista-lista,#programas.vista-lista + #coberturas) .rail{grid-template-columns:1fr}
+  :is(#programas.vista-lista,#programas.vista-lista + #coberturas) .episode{grid-template-columns:minmax(0,1fr) 10vw}
+  :is(#programas.vista-lista,#programas.vista-lista + #coberturas) .watch{grid-template-columns:26vw minmax(0,1fr)}
+  :is(#programas.vista-lista,#programas.vista-lista + #coberturas) .guardar .ico{width:4.7vw;height:4.7vw}
+  :is(#programas.vista-lista,#programas.vista-lista + #coberturas) h3{font-size:4vw}
+  :is(#programas.vista-lista,#programas.vista-lista + #coberturas) :is(.topic,.thumb time){font-size:2.7vw}
+}
+@media(forced-colors:active){
+  .temas button[aria-pressed=true]{border-bottom:3px solid ButtonText}
+  .guardar:before{background:Canvas}
+  .guardar[aria-pressed=true] .ico{fill:ButtonText}
+}

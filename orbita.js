@@ -10,9 +10,10 @@
   const jump = stage.querySelector('.orbita-saltar');
   const replay = stage.querySelector('.orbita-volver');
   const accessible = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), (max-height: 365px)');
-  if (!window.IntersectionObserver || !window.ResizeObserver ||
-      !CSS.supports('container-type','size') || !CSS.supports('height','1svh') ||
-      navigator.connection?.saveData) return;
+  if (!window.IntersectionObserver || !window.ResizeObserver || !('inert' in links) ||
+      !CSS.supports('container-type','size') || !CSS.supports('height','1svh')) return;
+  const connection = navigator.connection;
+  const revealAt = .84;
   const tau = 2 * Math.PI;
   const clamp = x => Math.min(1,Math.max(0,x));
   function ramp(a,b,v) {
@@ -262,66 +263,128 @@
     };
   }
 
-  let frame,visible=false,draw,failed=false;
-  let w=0,h=0,r=0,top=0,x=0,y=0,aimX=0,aimY=0,last=-1;
+  let frame,visible=false,draw,failed=false,releaseTimer;
+  let w=0,h=0,cw=1,ch=1,r=0,top=0,x=0,y=0,aimX=0,aimY=0,last=-1;
+  // Los enlaces entrantes abren directamente en su destino. El navegador puede
+  // resolver el fragmento recién en el primer cuadro después de pageshow.
+  let arriving=!!location.hash && performance.getEntriesByType('navigation')[0]?.type==='navigate';
+  if(arriving) {
+    const root=document.documentElement;
+    root.classList.add('ancla-inicial');
+    function restore(){
+      if(!arriving) return;
+      arriving=false;
+      root.classList.remove('ancla-inicial');
+      removeEventListener('click',restore,true);
+      request();
+    }
+    addEventListener('pageshow',()=>requestAnimationFrame(()=>requestAnimationFrame(restore)),{once:true});
+    addEventListener('click',restore,{once:true,capture:true});
+  }
   function measure(){
     w=stage.clientWidth; h=stage.clientHeight;
     top=parseFloat(getComputedStyle(stage).top)||0;
     const dpi=Math.min(devicePixelRatio||1,2,Math.sqrt(1560000/Math.max(1,w*h)));
-    const cw=Math.round(w*dpi), ch=Math.round(h*dpi);
-    if(canvas.width!==cw || canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
+    cw=Math.round(w*dpi); ch=Math.round(h*dpi);
     r=Math.min(.406*w,.337*h,480);
     stage.style.setProperty('--ancho-logo',r*.876+'px');
     last=-1;
     request();
   }
+  // Reservar el lienzo grande solo al dibujar. Al alejarse se conserva la
+  // geometría para el regreso sin retener una superficie de pantalla completa.
+  function sizeCanvas(){
+    if(releaseTimer) {clearTimeout(releaseTimer);releaseTimer=0;}
+    if(canvas.width!==cw) canvas.width=cw;
+    if(canvas.height!==ch) canvas.height=ch;
+  }
+  function releaseCanvas(){
+    clearTimeout(releaseTimer);releaseTimer=0;
+    if(canvas.width!==1) canvas.width=1;
+    if(canvas.height!==1) canvas.height=1;
+  }
+  function idle(){
+    if(!releaseTimer && canvas.width>1) releaseTimer=setTimeout(releaseCanvas,1500);
+  }
   function request(){
-    if(visible&&!frame&&!document.hidden&&section.classList.contains('activa')) frame=requestAnimationFrame(paint);
+    if(visible&&!arriving&&!frame&&!document.hidden&&section.classList.contains('activa')) frame=requestAnimationFrame(paint);
+  }
+  // Guardar el foco antes de ocultar controles. Si el lector ya se desplazó
+  // a otra sección, un enlace que quedó enfocado no debe traerlo de vuelta.
+  function visibleFocus(){
+    const f=document.activeElement;
+    if(!section.contains(f)) return null;
+    const b=f.getBoundingClientRect();
+    const header=document.querySelector('.header')?.getBoundingClientRect().bottom||0;
+    const dock=document.querySelector('.atajos')?.getBoundingClientRect().top||innerHeight;
+    return b.width && b.height && b.right>0 && b.left<innerWidth &&
+      b.bottom>header && b.top<Math.min(innerHeight,dock) ? f : null;
   }
   function paint(){
     frame=0;
-    if(!visible||!w||!h) return;
+    if(!visible||!w||!h||document.hidden) return;
     const box=section.getBoundingClientRect();
     const p=clamp((top-box.top)/Math.max(1,box.height-h));
-    const moving=Math.abs(aimX-x)+Math.abs(aimY-y)>.003;
+    // El final del fundido coincide con la entrada de los enlaces en el orden de Tab.
+    const ready=p>=revealAt;
+    const moving=!ready && Math.abs(aimX-x)+Math.abs(aimY-y)>.003;
     if(p===last && !moving) return;
-    x+=(aimX-x)*.20; y+=(aimY-y)*.20;
-    const opening=ramp(.575,.92,p);
-    section.style.setProperty('--avance',p.toFixed(5));
-    stage.style.setProperty('--apertura',opening.toFixed(5));
-    stage.style.setProperty('--marca',1-ramp(.05,.205,p));
-    stage.style.setProperty('--guia',1-ramp(.16,.34,p));
-    canvas.style.opacity=1-ramp(.60,.84,p);
-    const ready=p>.81;
-    section.classList.toggle('abierta',ready);
-    if(!ready && links.contains(document.activeElement)) jump.focus({preventScroll:true});
-    links.inert=!ready;
-    last=p;
-    if(p<.85) {
-      try {
-        if(!draw) draw=renderer();
-        draw(w,h,r,p,x,y);
-        if(moving) request();
-      } catch { stop(); }
+    if(p!==last) {
+      const from=ready!==section.classList.contains('abierta') ? visibleFocus() : null;
+      section.style.setProperty('--avance',p.toFixed(5));
+      stage.style.setProperty('--apertura',ramp(.575,.92,p).toFixed(5));
+      stage.style.setProperty('--marca',1-ramp(.05,.205,p));
+      stage.style.setProperty('--guia',1-ramp(.16,.34,p));
+      canvas.style.opacity=1-ramp(.60,revealAt,p);
+      section.classList.toggle('abierta',ready);
+      if(!ready && (from===replay || links.contains(from))) jump.focus({preventScroll:true});
+      links.inert=!ready;
+      if(ready && from===jump) links.querySelector('a').focus({preventScroll:true});
+      last=p;
     }
+    if(ready) {idle();return;}
+    x+=(aimX-x)*.20; y+=(aimY-y)*.20;
+    try {
+      sizeCanvas();
+      if(!draw) draw=renderer();
+      draw(w,h,r,p,x,y);
+      if(moving) request();
+    } catch { stop(); }
   }
   function stop(){
     failed=true;
     configure();
   }
   function configure() {
-    const on=!failed&&!accessible.matches;
+    const on=!failed&&!accessible.matches&&!connection?.saveData;
+    if(on===section.classList.contains('activa')) return;
+    const from=visibleFocus();
+    // También se puede estar leyendo las historias sin usar el teclado.
+    // Si el ancla está a la vista, mantenerla al cambiar la altura del bloque.
+    const anchor=(on?target:stage).getBoundingClientRect().top;
+    const heading=document.querySelector('.header')?.getBoundingClientRect().bottom||0;
+    const atStories=document.activeElement===document.body && (!on || location.hash==='#historias') &&
+      Math.abs(anchor-heading)<3;
     section.classList.toggle('activa',on);
-    if(on) measure();
-    else {
+    if(on) {
+      measure();
+      if(links.contains(from)||atStories) toStories();
+      else links.inert=true;
+    } else {
       cancelAnimationFrame(frame);frame=0;last=-1;
+      releaseCanvas();
       section.classList.remove('abierta');
       links.inert=false;
+      if(from){
+        const link=links.contains(from) ? from : links.querySelector('a');
+        if(link!==document.activeElement) link.focus({preventScroll:true});
+        link.scrollIntoView({behavior:'instant',block:'nearest'});
+      } else if(atStories) toStories();
     }
   }
   function aim(a,b){aimX=a;aimY=b;request();}
   stage.addEventListener('pointermove',e=>{
-    if(e.pointerType==='mouse'&&visible) {
+    if(e.pointerType==='mouse'&&visible&&section.classList.contains('activa')&&last<revealAt) {
       const box=stage.getBoundingClientRect();
       aim(2*(e.clientX-box.left)/w-1,2*(e.clientY-box.top)/h-1);
     }
@@ -336,7 +399,15 @@
   function onShortcut(e){
     if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||!section.classList.contains('activa')) return;
     e.preventDefault();
-    if(location.hash!=='#historias') history.pushState(null,'','#historias');
+    const hash=e.currentTarget.hash;
+    if(location.hash!==hash) history.pushState(null,'',hash);
+    if(e.currentTarget===replay){
+      // La navegación nativa a un ancla no enfocable abandonaría el teclado en body.
+      // Durante la vuelta, paint transfiere el foco de Repetir a Saltar.
+      aim(0,0);
+      section.scrollIntoView({behavior:'smooth',block:'start'});
+      return;
+    }
     toStories();
     links.inert=false;
     links.querySelector('a').focus({preventScroll:true});
@@ -345,15 +416,20 @@
   window.addEventListener('hashchange',()=>{
     if(location.hash==='#historias'&&section.classList.contains('activa')) toStories();
   });
-  replay.addEventListener('click',()=>aim(0,0));
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
+  replay.addEventListener('click',onShortcut);
+  new IntersectionObserver(entries=>{
+    visible=entries[entries.length-1].isIntersecting;
     if(visible) {last=-1;request();}
+    else idle();
   },{rootMargin:'180px 0px'}).observe(section);
   new ResizeObserver(()=>{if(section.classList.contains('activa')) measure();}).observe(stage);
   accessible.addEventListener('change',configure);
+  connection?.addEventListener?.('change',configure);
   addEventListener('scroll',request,{passive:true});
   addEventListener('pageshow',request);
-  document.addEventListener('visibilitychange',request);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden) idle();
+    else {last=-1;request();}
+  });
   configure();
 })();

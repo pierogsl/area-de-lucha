@@ -13,8 +13,8 @@
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=2">
 <link rel="stylesheet" href="/tatami.css?v=4">
-<link rel="stylesheet" href="/rock.css?v=3">
-<link rel="stylesheet" href="/reels.css?v=3">
+<link rel="stylesheet" href="/rock.css?v=4">
+<link rel="stylesheet" href="/reels.css?v=4">
 <link rel="stylesheet" href="/intro.css?v=6">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Área de Lucha">
@@ -33,15 +33,16 @@
 <link rel="stylesheet" href="/continuidad.css?v=2">
 <link rel="stylesheet" href="/reto-adl.css?v=1">
 <link rel="stylesheet" href="/espacio.css?v=1">
-<link rel="stylesheet" href="/orbita.css?v=1">
-<script defer src="/orbita.js?v=1"></script>
+<link rel="stylesheet" href="/orbita.css?v=2">
+<link rel="stylesheet" href="/catalogo.css?v=1">
+<script defer src="/orbita.js?v=2"></script>
 <script defer src="/espacio.js?v=1"></script>
-<script defer src="/movil.js?v=1"></script>
+<script defer src="/movil.js?v=2"></script>
 <script defer src="/continuidad.js?v=1"></script>
-<script defer src="/canal.js?v=6"></script>
+<script defer src="/canal.js?v=7"></script>
 <script defer src="/reto-adl.js?v=1"></script>
-<script defer src="/rock.js?v=9"></script>
-<script defer src="/reels.js?v=3"></script>
+<script defer src="/rock.js?v=10"></script>
+<script defer src="/reels.js?v=4"></script>
 </head>
 <body>
 <div class="cielo-adl" aria-hidden="true"></div>
@@ -94,7 +95,7 @@
   const key = 'adl-horizonte-v7';
   const connection = navigator.connection;
   const slow = connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType);
-  if (location.hash || document.hidden || !video.canPlayType('video/mp4')) return;
+  if (location.hash || params.has('video') || document.hidden || !video.canPlayType('video/mp4')) return;
   if (!explicit && (reduced.matches || slow || performance.getEntriesByType('navigation')[0]?.type === 'back_forward')) return;
   try {
     if (!explicit && sessionStorage.getItem(key)) return;
@@ -295,7 +296,7 @@
   </section>
     <section class="hero adicional clase" aria-labelledby="clase-titulo">
       <picture class="tapa">
-        <img src="/assets/judo-piero.webp" width="1153" height="1440" alt="" loading="lazy" decoding="async">
+        <img src="/assets/judo-piero.webp" srcset="/assets/judo-piero-680.webp 680w, /assets/judo-piero.webp 1153w" sizes="100vw" width="1153" height="1440" alt="" loading="lazy" decoding="async">
       </picture>
       <div class="wrap">
         <div class="kicker"><i class="stripes" aria-hidden="true"></i> Judo y BJJ <b></b> Lanús</div>
@@ -309,7 +310,7 @@
     </section>
     <section class="hero adicional estudio" aria-labelledby="estudio-titulo">
       <picture class="tapa">
-        <img src="/assets/equipo.webp" width="1152" height="864" alt="" loading="lazy" decoding="async">
+        <img src="/assets/equipo.webp" srcset="/assets/equipo-680.webp 680w, /assets/equipo.webp 1152w" sizes="100vw" width="1152" height="864" alt="" loading="lazy" decoding="async">
       </picture>
       <div class="wrap">
         <div class="kicker"><i class="stripes" aria-hidden="true"></i> Área de Lucha <b></b> El equipo</div>
@@ -335,18 +336,33 @@
     </div>
     <div class="origen-lista">
       <a class="chapter-hit" href="https://www.youtube.com/watch?v=jV_TuZFU63I" target="_blank" rel="noopener noreferrer" aria-label="Ver La marcha de Patricios completa en YouTube, 13 minutos 45 segundos">
-        <img src="/assets/videos/v-jV_TuZFU63I.webp" alt="" width="720" height="405" loading="lazy" decoding="async">
+        <img src="/assets/videos/v-jV_TuZFU63I.webp" srcset="/assets/videos/v-jV_TuZFU63I-320.webp 320w, /assets/videos/v-jV_TuZFU63I.webp 720w" sizes="(max-width: 700px) 25vw, (max-aspect-ratio:2/3) 24vw, 130px" alt="" width="720" height="405" loading="lazy" decoding="async">
         <span><strong>La marcha de Patricios</strong><small>Tambor de Tacuarí <time datetime="PT13M45S">13:45</time></small></span>
         <svg class="ico" aria-hidden="true"><use href="#play"/></svg>
       </a>
       <a class="chapter-hit" href="https://www.youtube.com/watch?v=Kc4WKiHeR8o" target="_blank" rel="noopener noreferrer" aria-label="Seguí la flecha. Ver el torneo de arquería completo en YouTube, 8 minutos 11 segundos">
-        <img src="/assets/videos/v-Kc4WKiHeR8o.webp" alt="" width="720" height="405" loading="lazy" decoding="async">
+        <img src="/assets/videos/v-Kc4WKiHeR8o.webp" srcset="/assets/videos/v-Kc4WKiHeR8o-320.webp 320w, /assets/videos/v-Kc4WKiHeR8o.webp 720w" sizes="(max-width: 700px) 25vw, (max-aspect-ratio:2/3) 24vw, 130px" alt="" width="720" height="405" loading="lazy" decoding="async">
         <span><strong>Seguí la flecha</strong><small>Torneo de arquería <time datetime="PT8M11S">08:11</time></small></span>
         <svg class="ico" aria-hidden="true"><use href="#play"/></svg>
       </a>
       <a class="chapter-hit" href="https://www.youtube.com/watch?v=GCpLliESKks" target="_blank" rel="noopener noreferrer" aria-label="Ver la cobertura del Hall of Fame en YouTube, 10 minutos 50 segundos">
-        <img src="/assets/videos/v-GCpLliESKks.webp" alt="" width="720" height="405" loading="lazy" decoding="async">
+        <img src="/assets/videos/v-GCpLliESKks.webp" srcset="/assets/videos/v-GCpLliESKks-320.webp 320w, /assets/videos/v-GCpLliESKks.webp 720w" sizes="(max-width: 700px) 25vw, (max-aspect-ratio:2/3) 24vw, 130px" alt="" width="720" height="405" loading="lazy" decoding="async">
         <span><strong>Hall of Fame</strong><small>Artes marciales <time datetime="PT10M50S">10:50</time></small></span>
+        <svg class="ico" aria-hidden="true"><use href="#play"/></svg>
+      </a>
+      <a class="chapter-hit" href="https://www.youtube.com/watch?v=RJ5fG-e5OBs" target="_blank" rel="noopener noreferrer" aria-label="Ver la entrevista completa de patín artístico con Mia Furche y Julieta Guerri en YouTube">
+        <img src="/assets/videos/v-RJ5fG-e5OBs.webp" srcset="/assets/videos/v-RJ5fG-e5OBs-320.webp 320w, /assets/videos/v-RJ5fG-e5OBs.webp 720w" sizes="(max-width: 700px) 25vw, (max-aspect-ratio:2/3) 24vw, 130px" alt="" width="720" height="405" loading="lazy" decoding="async">
+        <span><strong>Patín artístico</strong><small>Mia y Julieta <time datetime="PT109M8S">1:49:08</time></small></span>
+        <svg class="ico" aria-hidden="true"><use href="#play"/></svg>
+      </a>
+      <a class="chapter-hit" href="https://www.youtube.com/watch?v=9G58E5zS75c" target="_blank" rel="noopener noreferrer" aria-label="Ver la entrevista completa de MMA con Camila Reynoso y Ryan Martínez en YouTube">
+        <img src="/assets/videos/v-9G58E5zS75c.webp" srcset="/assets/videos/v-9G58E5zS75c-320.webp 320w, /assets/videos/v-9G58E5zS75c.webp 720w" sizes="(max-width: 700px) 25vw, (max-aspect-ratio:2/3) 24vw, 130px" alt="" width="720" height="405" loading="lazy" decoding="async">
+        <span><strong>MMA</strong><small>Cami y Ryan <time datetime="PT110M34S">1:50:34</time></small></span>
+        <svg class="ico" aria-hidden="true"><use href="#play"/></svg>
+      </a>
+      <a class="chapter-hit" href="https://www.youtube.com/watch?v=Z8iFdiO1k18" target="_blank" rel="noopener noreferrer" aria-label="Ver la entrevista completa de Wellness con Antonella Lasorsa en YouTube">
+        <img src="/assets/videos/v-Z8iFdiO1k18.webp" srcset="/assets/videos/v-Z8iFdiO1k18-320.webp 320w, /assets/videos/v-Z8iFdiO1k18.webp 720w" sizes="(max-width: 700px) 25vw, (max-aspect-ratio:2/3) 24vw, 130px" alt="" width="720" height="405" loading="lazy" decoding="async">
+        <span><strong>Wellness</strong><small>Antonella Lasorsa <time datetime="PT91M37S">1:31:37</time></small></span>
         <svg class="ico" aria-hidden="true"><use href="#play"/></svg>
       </a>
     </div>
@@ -370,12 +386,12 @@
       </div>
       <div class="wrap specials">
     <a class="feature judo" href="/judo/">
-      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/judo-m.webp"><img src="/assets/judo.webp" width="1672" height="940" decoding="async" alt=""></picture>
+      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/judo-m.webp"><img src="/assets/judo.webp" srcset="/assets/judo-896.webp 896w, /assets/judo.webp 1672w" sizes="(max-width: 1440px) 47vw, 680px" width="1672" height="941" loading="lazy" decoding="async" alt=""></picture>
       <div><span>Historia del</span><strong>Judo</strong></div>
       <svg class="ico" aria-hidden="true"><use href="#out"/></svg>
     </a>
     <a class="feature bjj" href="/bjj/">
-      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/bjj-m.webp?v=4"><img src="/assets/bjj.webp?v=4" width="1354" height="1682" decoding="async" alt=""></picture>
+      <picture><source media="(max-width: 900px), (max-width: 1366px) and (max-aspect-ratio: 2/3)" srcset="/assets/bjj-m.webp?v=4"><img src="/assets/bjj.webp?v=4" srcset="/assets/bjj-864.webp 864w, /assets/bjj.webp?v=4 1354w" sizes="(max-width: 1440px) 47vw, 680px" width="1354" height="1682" loading="lazy" decoding="async" alt=""></picture>
       <div><span>Historia del</span><strong>BJJ</strong></div>
       <svg class="ico" aria-hidden="true"><use href="#out"/></svg>
     </a>
@@ -384,11 +400,20 @@
   </section>
   <div class="wrap" id="programas">
     <div id="buscador" hidden>
-      <label class="search"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input id="buscar" type="search" aria-label="Buscar videos por nombre o deporte" placeholder="Buscar por nombre o deporte" maxlength="80" spellcheck="false" autocomplete="off"></label>
+      <label class="search"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input id="buscar" type="search" aria-label="Buscar videos por nombre, deporte o tema" placeholder="Buscá un deporte, una persona o un tema" maxlength="80" spellcheck="false" autocomplete="off" enterkeyhint="search"></label>
       <p id="ayuda-gesto"><span aria-hidden="true">⟷</span> Deslizá para explorar los videos</p>
       <span id="conteo" role="status" aria-atomic="true"></span>
+      <div class="temas" role="group" aria-label="Filtrar videos">
+        <button type="button" data-tema="todo" aria-pressed="true">Todos</button>
+        <button type="button" data-tema="lista" aria-pressed="false"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z"/></svg>Mi lista <span id="total-lista">0</span></button>
+        <button type="button" data-tema="corto" aria-pressed="false">Hasta 15 min</button>
+        <button type="button" data-tema="combate" aria-pressed="false">Combate</button>
+        <button type="button" data-tema="rendimiento" aria-pressed="false">Rendimiento</button>
+        <button type="button" data-tema="hof" aria-pressed="false">Hall of Fame</button>
+      </div>
+      <p class="estado-lista" id="estado-lista" role="status" aria-atomic="true"></p>
     </div>
-    <p class="empty" hidden>Probá con otra palabra o <button>volvé a ver todo</button>.</p>
+    <p class="empty" hidden><span>Probá con otra palabra.</span> <button type="button">Ver todo</button></p>
     <section class="programs library" aria-labelledby="program-title">
     <div class="section-head">
       <h2 id="program-title"><i class="slash"></i>Programas</h2>
@@ -398,10 +423,10 @@
       </div>
     </div>
     <div class="grid rail" id="episodios" tabindex="0" role="region" aria-labelledby="program-title" aria-describedby="ayuda-gesto">
-      <article class="episode" data-video="9G58E5zS75c" data-claves="artes marciales mixtas Lotus BJJ">
+      <article class="episode" data-video="9G58E5zS75c" data-temas="combate rendimiento" data-claves="artes marciales mixtas Lotus BJJ entrenamiento UFC">
         <a class="watch" href="https://www.youtube.com/watch?v=9G58E5zS75c" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
-            <img src="/assets/videos/v-9G58E5zS75c.webp" width="720" height="405" alt=""  decoding="async">
+            <img src="/assets/videos/v-9G58E5zS75c.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
             <span class="watch-play"><svg class="ico" aria-hidden="true"><use href="#play"/></svg></span>
             <time datetime="PT110M34S">1:50:34</time>
           </div>
@@ -411,10 +436,10 @@
         <p>Los primeros pasos de Cami en las MMA y la preparación junto a su entrenador para el Dana White’s Contender Series.</p>
 
       </article>
-      <article class="episode" data-video="eW1pDaidU-8">
+      <article class="episode" data-video="eW1pDaidU-8" data-temas="rendimiento" data-claves="mente mental entrenamiento competencia">
         <a class="watch" href="https://www.youtube.com/watch?v=eW1pDaidU-8" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
-            <img src="/assets/videos/v-eW1pDaidU-8.webp" width="720" height="405" alt=""  decoding="async">
+            <img src="/assets/videos/v-eW1pDaidU-8.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
             <span class="watch-play"><svg class="ico" aria-hidden="true"><use href="#play"/></svg></span>
             <time datetime="PT89M5S">1:29:05</time>
           </div>
@@ -424,10 +449,10 @@
         <p>¿Cómo se entrena la cabeza antes de competir? El trabajo del psicólogo deportivo dentro y fuera del equipo.</p>
 
       </article>
-      <article class="episode" data-video="Z8iFdiO1k18">
+      <article class="episode" data-video="Z8iFdiO1k18" data-temas="rendimiento" data-claves="fisicoculturismo fitness competencia entrenamiento">
         <a class="watch" href="https://www.youtube.com/watch?v=Z8iFdiO1k18" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
-            <img src="/assets/videos/v-Z8iFdiO1k18.webp" width="720" height="405" alt=""  decoding="async">
+            <img src="/assets/videos/v-Z8iFdiO1k18.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
             <span class="watch-play"><svg class="ico" aria-hidden="true"><use href="#play"/></svg></span>
             <time datetime="PT91M37S">1:31:37</time>
           </div>
@@ -437,7 +462,7 @@
         <p>El costo de competir en Wellness, la preparación para subir al escenario y las preguntas que siguen siendo tabú.</p>
 
       </article>
-      <article class="episode" data-video="RJ5fG-e5OBs">
+      <article class="episode" data-video="RJ5fG-e5OBs" data-temas="rendimiento" data-claves="patinaje entrenamiento">
         <a class="watch" href="https://www.youtube.com/watch?v=RJ5fG-e5OBs" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-RJ5fG-e5OBs.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -450,7 +475,7 @@
         <p>Dos patinadoras cuentan cómo construyen una rutina y qué cambia cuando se acerca una competencia.</p>
 
       </article>
-      <article class="episode" data-video="QKQNWxAIuaw">
+      <article class="episode" data-video="QKQNWxAIuaw" data-temas="rendimiento" data-claves="kinesio voley sentado preparacion">
         <a class="watch" href="https://www.youtube.com/watch?v=QKQNWxAIuaw" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-QKQNWxAIuaw.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -463,7 +488,7 @@
         <p>El día a día del kinesiólogo de la selección argentina de paravóley y el trabajo que se hace junto a los jugadores.</p>
 
       </article>
-      <article class="episode" data-video="FqEhdNLMX0A">
+      <article class="episode" data-video="FqEhdNLMX0A" data-temas="rendimiento" data-claves="voley sentado deporte adaptado">
         <a class="watch" href="https://www.youtube.com/watch?v=FqEhdNLMX0A" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-FqEhdNLMX0A.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -491,7 +516,7 @@
       </div>
     </div>
     <div class="grid rail" id="reportajes" tabindex="0" role="region" aria-labelledby="titulo-coberturas" aria-describedby="ayuda-gesto">
-      <article class="episode" data-video="GCpLliESKks" data-claves="judo lucha demostración desafío del Hall of Fame HOF tatamis Darío">
+      <article class="episode" data-video="GCpLliESKks" data-temas="combate hof" data-claves="judo lucha demostración desafío del Hall of Fame HOF tatamis Darío">
         <a class="watch" href="https://www.youtube.com/watch?v=GCpLliESKks" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-GCpLliESKks.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -505,7 +530,7 @@
         <a class="short-link" href="https://www.youtube.com/shorts/JM_jbjBfSF8" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#play"/></svg> Ver el Short de los tatamis</a>
         <div class="marks" hidden><a data-start="0" href="https://www.youtube.com/watch?v=GCpLliESKks&amp;t=0s" target="_blank" rel="noopener noreferrer">0:00 Llegada</a><a data-start="155" href="https://www.youtube.com/watch?v=GCpLliESKks&amp;t=155s" target="_blank" rel="noopener noreferrer">2:35 Tatamis</a><a data-start="212" href="https://www.youtube.com/watch?v=GCpLliESKks&amp;t=212s" target="_blank" rel="noopener noreferrer">3:32 Arquería</a><a data-start="315" href="https://www.youtube.com/watch?v=GCpLliESKks&amp;t=315s" target="_blank" rel="noopener noreferrer">5:15 Entrevista</a><a data-start="424" href="https://www.youtube.com/watch?v=GCpLliESKks&amp;t=424s" target="_blank" rel="noopener noreferrer">7:04 El Regimiento</a></div>
       </article>
-      <article class="episode" data-video="Kc4WKiHeR8o" data-claves="seguí la flecha arco rojo o arco negro dos arcos tiro con arco cámara lenta HOF">
+      <article class="episode" data-video="Kc4WKiHeR8o" data-temas="hof" data-claves="seguí la flecha arco rojo o arco negro dos arcos tiro con arco cámara lenta HOF">
         <a class="watch" href="https://www.youtube.com/watch?v=Kc4WKiHeR8o" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-Kc4WKiHeR8o.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -518,7 +543,7 @@
         <p>De la línea de tiro a la entrega de medallas en la final nacional de arquería tradicional.</p>
         <div class="marks" hidden><a data-start="0" href="https://www.youtube.com/watch?v=Kc4WKiHeR8o&amp;t=0s" target="_blank" rel="noopener noreferrer">0:00 Apertura</a><a data-start="60" href="https://www.youtube.com/watch?v=Kc4WKiHeR8o&amp;t=60s" target="_blank" rel="noopener noreferrer">1:00 Línea de tiro</a><a data-start="125" href="https://www.youtube.com/watch?v=Kc4WKiHeR8o&amp;t=125s" target="_blank" rel="noopener noreferrer">2:05 Tiro de rodillas</a><a data-start="290" href="https://www.youtube.com/watch?v=Kc4WKiHeR8o&amp;t=290s" target="_blank" rel="noopener noreferrer">4:50 Premios</a></div>
       </article>
-      <article class="episode" data-video="jV_TuZFU63I" data-claves="la marcha de Patricios tambores bombo banda militar en la calle">
+      <article class="episode" data-video="jV_TuZFU63I" data-temas="hof" data-claves="la marcha de Patricios tambores bombo banda militar en la calle música">
         <a class="watch" href="https://www.youtube.com/watch?v=jV_TuZFU63I" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-jV_TuZFU63I.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -532,7 +557,7 @@
         <a class="short-link" href="https://www.youtube.com/shorts/nWjjRHF9e0k" target="_blank" rel="noopener noreferrer"><svg class="ico" aria-hidden="true"><use href="#play"/></svg> Escuchar a la banda en un Short</a>
         <div class="marks" hidden><a data-start="0" href="https://www.youtube.com/watch?v=jV_TuZFU63I&amp;t=0s" target="_blank" rel="noopener noreferrer">0:00 Apertura</a><a data-start="232" href="https://www.youtube.com/watch?v=jV_TuZFU63I&amp;t=232s" target="_blank" rel="noopener noreferrer">3:52 Entrada de los tambores</a><a data-start="284" href="https://www.youtube.com/watch?v=jV_TuZFU63I&amp;t=284s" target="_blank" rel="noopener noreferrer">4:44 Banda en formación</a><a data-start="752" href="https://www.youtube.com/watch?v=jV_TuZFU63I&amp;t=752s" target="_blank" rel="noopener noreferrer">12:32 Salida</a></div>
       </article>
-      <article class="episode" data-video="Hw1QjJDCt08">
+      <article class="episode" data-video="Hw1QjJDCt08" data-temas="combate">
         <a class="watch" href="https://www.youtube.com/watch?v=Hw1QjJDCt08" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-Hw1QjJDCt08.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -545,7 +570,7 @@
         <p>Walter Ardiles, Damián Godino, Martín Raffaelli y Ro Esposito cuentan cómo vivieron sus luchas.</p>
         <div class="marks" hidden><a data-start="32" href="https://www.youtube.com/watch?v=Hw1QjJDCt08&amp;t=32s" target="_blank" rel="noopener noreferrer">0:32 Walter Ardiles</a><a data-start="246" href="https://www.youtube.com/watch?v=Hw1QjJDCt08&amp;t=246s" target="_blank" rel="noopener noreferrer">4:06 Damián Godino</a><a data-start="358" href="https://www.youtube.com/watch?v=Hw1QjJDCt08&amp;t=358s" target="_blank" rel="noopener noreferrer">5:58 Martín Raffaelli</a><a data-start="534" href="https://www.youtube.com/watch?v=Hw1QjJDCt08&amp;t=534s" target="_blank" rel="noopener noreferrer">8:54 Ro Esposito</a></div>
       </article>
-      <article class="episode" data-video="bQ7E1sBCKlg">
+      <article class="episode" data-video="bQ7E1sBCKlg" data-temas="combate">
         <a class="watch" href="https://www.youtube.com/watch?v=bQ7E1sBCKlg" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-bQ7E1sBCKlg.webp" width="720" height="405" alt="" loading="lazy" decoding="async">
@@ -558,7 +583,7 @@
         <p>La cobertura de LEF Combat desde el lugar del encuentro, con Walter Mazzella.</p>
 
       </article>
-      <article class="episode" data-video="_xyg6_wNTxQ" data-claves="jiu jitsu brasileño jiu-jitsu jiujitsu">
+      <article class="episode" data-video="_xyg6_wNTxQ" data-temas="combate" data-claves="jiu jitsu brasileño jiu-jitsu jiujitsu">
         <a class="watch" href="https://www.youtube.com/watch?v=_xyg6_wNTxQ" target="_blank" rel="noopener noreferrer">
           <div class="thumb">
             <img src="/assets/videos/v-_xyg6_wNTxQ.webp" width="720" height="405" alt="" loading="lazy" decoding="async">

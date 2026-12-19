@@ -87,6 +87,17 @@ body{padding-bottom:var(--rock-gap,0px)}
 .rock-status{padding:9px 13px;color:#ffe1a8;font-size:13px;line-height:1.35}
 #rock.manual .rock-screen:empty{display:none}
 #rock.manual .rock-deck:has(.rock-screen:empty){grid-template-columns:1fr}
+#rock.manual:has(.rock-screen:empty) .rock-dial{
+  grid-template-rows:minmax(44px,auto) 46px 44px;column-gap:4px;padding:4px 8px;
+}
+#rock.manual:has(.rock-screen:empty) .rock-song{
+  grid-column:1/3;grid-row:2;align-self:center;display:flex;gap:5px 10px;align-items:baseline;
+}
+#rock.manual:has(.rock-screen:empty) .rock-song a{min-width:0}
+#rock.manual:has(.rock-screen:empty) .rock-song strong{-webkit-line-clamp:1}
+#rock.manual:has(.rock-screen:empty) .rock-skip{grid-column:1/3;grid-row:3}
+#rock.manual:has(.rock-screen:empty) .rock-volume{display:none}
+#rock.manual:has(.rock-screen:empty) .rock-prev{display:flex}
 
 /* Al detenerse queda una sola fila de controles. La lista crece hacia arriba. */
 #rock.compact{width:min(410px,100% - 36px)}

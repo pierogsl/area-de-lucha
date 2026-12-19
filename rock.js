@@ -74,16 +74,18 @@
   const initial = 20;
   // Algunos teléfonos solo admiten variar el nivel con las teclas físicas.
   const probe = document.createElement('audio');
-  probe.volume = 0.2;
+  try { probe.volume = 0.2; } catch { /* La salida pertenece al dispositivo. */ }
   const deviceVolume = Math.abs(probe.volume - 0.2) > 0.01;
   slider.hidden = level.hidden = deviceVolume;
   find('.rock-volume small').hidden = !deviceVolume;
   let index = 0, from = 0, volume = initial, muted = false, mode = 'on';
-  // En el acceso a los originales, el visitante elige qué escuchar primero.
-  // No persistir esta espera como preferencia para otras visitas.
-  // En los enlaces directos, dejar libre la escena hasta que se elija escuchar rock.
-  let waitingForRock = ['#desde-instagram','#orbita','#historias'].includes(location.hash)
-    || document.documentElement.dataset.entradaIg === '1';
+  // Un acceso directo lleva a leer, ver un Reel o escuchar una entrevista.
+  // Esperar al botón Rock sin sobrescribir el volumen elegido en la portada.
+  let waitingForRock = (!!location.hash && location.hash !== '#rock')
+    || document.body.classList.contains('chronicle')
+    || new URLSearchParams(location.search).has('video')
+    || document.documentElement.dataset.entradaIg === '1'
+    || navigator.connection?.saveData === true;
   let player, api, ready = false, changing = false, automatic = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
@@ -207,7 +209,7 @@
     panel.classList.toggle('sounding', playing);
     // Al pausar o si el navegador bloquea el sonido, el botón superior permite reanudar.
     // El video de YouTube permanece visible siempre que se reproduce.
-    if (mode !== 'off') panel.hidden = small.matches && panel.classList.contains('compact');
+    if (mode !== 'off') panel.hidden = (small.matches || mode === 'blocked') && panel.classList.contains('compact');
     toggle.classList.toggle('is-playing', playing);
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
     button(toggle, active ? 'Pausar rock nacional' : 'Escuchar rock nacional');
@@ -220,11 +222,24 @@
     if (window.YT?.Player) return Promise.resolve(window.YT);
     if (!api) api = new Promise((resolve, reject) => {
       const previous = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { resolve(window.YT); previous?.(); };
+      const readyAPI = () => {
+        clearTimeout(limit);
+        resolve(window.YT);
+        previous?.();
+      };
+      window.onYouTubeIframeAPIReady = readyAPI;
       const src = 'https://www.youtube.com/iframe_api';
       const existing = document.querySelector('script[src="' + src + '"]');
       const script = existing || document.createElement('script');
-      script.addEventListener('error', () => { if (!existing) script.remove(); api = null; reject(); },{once:true});
+      const fail = () => {
+        clearTimeout(limit);
+        if (!existing) script.remove();
+        if (window.onYouTubeIframeAPIReady === readyAPI) window.onYouTubeIframeAPIReady = previous;
+        api = null;
+        reject();
+      };
+      const limit = setTimeout(fail, 12000);
+      script.addEventListener('error',fail,{once:true});
       if (!existing) {
         script.src = src;
         script.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -244,6 +259,7 @@
     old?.destroy?.();
   }
   function pause(remove = false) {
+    const focused = panel.contains(document.activeElement);
     clearTimeout(timer);
     clearTimeout(pauseTimer);
     mode = 'paused';
@@ -254,6 +270,7 @@
     panel.classList.remove('manual');
     notify();
     paint();
+    if (focused && panel.hidden && !document.querySelector('dialog[open]')) toggle.focus({preventScroll:true});
   }
   function close(restoreFocus = false) {
     mode = 'off';
@@ -280,9 +297,19 @@
     if (panel.hidden) return;
     save();
     dispose();
+    if (automatic) {
+      // Una falla de red en el inicio nunca debe cubrir el contenido.
+      // El botón del encabezado sigue disponible para reintentar.
+      mode = 'blocked';
+      panel.classList.remove('manual');
+      notify();
+      paint();
+      save();
+      return;
+    }
     mode = 'paused';
     panel.classList.add('manual');
-    notify('No cargó el tema. Reintentá, elegí otro o tocá el título para abrir YouTube.');
+    notify('Falló la carga. Reintentá o tocá el título para abrir YouTube.');
     paint();
     save();
   }
@@ -456,7 +483,7 @@
     volumeUI();
     panel.hidden = mode === 'off';
     showList(false);
-    if (mode === 'on' && deviceVolume) mode = 'blocked';
+    if (mode === 'on' && (deviceVolume || muted)) mode = 'blocked';
     if (mode === 'on' && !document.hidden) startTrack(true);
     else paint();
   }

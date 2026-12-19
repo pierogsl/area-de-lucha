@@ -68,9 +68,83 @@
   const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\d]+/gu,' ').trim();
   const index = new Map(videos.map(el => [el, {
     title: normalize($('h3',el).textContent),
-    text: normalize(el.textContent + ' ' + (el.dataset.claves || '')),
+    text: normalize(el.textContent + ' ' + (el.dataset.claves || '') + ' ' + (el.dataset.temas || '')),
     chapters: $$('.marks a',el),
+    topics: (el.dataset.temas || '').split(/\s+/),
+    seconds: $('.thumb time', el).textContent.split(':').reduce((sum,unit)=>sum*60+Number(unit),0),
   }]));
+  // Guardar únicamente las elecciones expresas entre los videos del catálogo.
+  // La lista funciona en memoria cuando el navegador rechaza el almacenamiento.
+  const listKey = 'adl-mi-lista-v1';
+  const byId = new Map(videos.map(card=>[card.dataset.video,card]));
+  const switches = $$('#buscador [data-tema]');
+  const status = $('#estado-lista');
+  let topic = 'todo', transient = false;
+  function readList(){
+    let ids;
+    try { ids = JSON.parse(localStorage.getItem(listKey)); }
+    catch { return new Set(); }
+    return new Set(Array.isArray(ids) ? ids.filter(id=>byId.has(id)) : []);
+  }
+  let saved = readList();
+  function inTopic(card,data){
+    if(topic === 'todo') return true;
+    if(topic === 'lista') return saved.has(card.dataset.video);
+    if(topic === 'corto') return data.seconds <= 900;
+    return data.topics.includes(topic);
+  }
+  function updateMarks(){
+    $('#total-lista').textContent = String(saved.size);
+    for(const card of videos){
+      const button = $('.guardar',card);
+      const selected = saved.has(card.dataset.video);
+      const title = $('h3',card).textContent;
+      button.setAttribute('aria-pressed',String(selected));
+      button.title = selected ? 'Quitar de mi lista' : 'Guardar para más tarde';
+      button.setAttribute('aria-label',button.title+' · '+title);
+    }
+  }
+  function announce(text){
+    status.textContent = text;
+  }
+  function bookmark(card) {
+    const id = card.dataset.video;
+    if(!transient && topic !== 'lista') {
+      // No sobrescribir elecciones de otra pestaña si llegan durante la visita.
+      const latest=readList();
+      if(latest.has(id)===saved.has(id)) saved=latest;
+    }
+    const removing = saved.has(id);
+    if(removing) saved.delete(id);
+    else saved.add(id);
+    try {
+      if(saved.size) localStorage.setItem(listKey,JSON.stringify([...saved]));
+      else localStorage.removeItem(listKey);
+      transient = false;
+    } catch { transient=true; }
+    updateMarks();
+    if(topic === 'lista' && removing){
+      const old = $$('.episode:not([hidden])');
+      const i = old.indexOf(card);
+      filter();
+      const next = old[i+1] || old[i-1];
+      const target = next ? $('.guardar',next) : $('[data-tema="lista"]');
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    }
+    announce(removing ? 'Quitaste el video de Mi lista.' :
+      transient ? 'Guardado en Mi lista hasta cerrar o recargar esta página.' :
+        'Guardado en Mi lista en este navegador.');
+  }
+  for(const card of videos){
+    const button=document.createElement('button');
+    button.className='guardar';
+    button.type='button';
+    button.innerHTML='<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z"/></svg>';
+    button.addEventListener('click',()=>bookmark(card));
+    $('.watch',card).after(button);
+  }
+  updateMarks();
   const rails = $$('.library').map(section => {
     const rail = $('.rail',section), cards = $$('.episode',rail);
     const prev = $('.back',section), next = $('.next',section), meter = $('.ruler i',section);
@@ -80,7 +154,7 @@
       const scores = new Map();
       for(const card of cards){
         const data=index.get(card);
-        card.hidden=!match(data.text);
+        card.hidden=!inTopic(card,data) || !match(data.text);
         const titleMatch=match(data.title);
         scores.set(card,titleMatch?0:1);
         $('.chapter-hit',card)?.remove();
@@ -180,9 +254,18 @@
     const words=query.split(/\s+/);
     rails.forEach(row=>row.rank(words));
     const count=videos.filter(card=>!card.hidden).length;
-    $('#conteo').textContent=query ? (count===1?'1 resultado':count+' resultados') : '';
-    $('#ayuda-gesto').hidden=!!query;
+    const narrowed = !!query || topic !== 'todo';
+    $('#programas').classList.toggle('con-seleccion',narrowed);
+    $('#programas').classList.toggle('vista-lista',topic==='lista');
+    $('#conteo').textContent=narrowed ? (count===1?'1 resultado':count+' resultados') : '';
+    $('#ayuda-gesto').hidden=narrowed;
     $('.empty').hidden=!!count;
+    $('.empty span').textContent=topic==='lista' && !saved.size ?
+      'Todavía no guardaste videos. Tocá el marcador de una portada para agregarla a Mi lista.' :
+      'No encontramos videos con esa selección. Probá con otra palabra.';
+    switches.forEach(btn=>btn.setAttribute('aria-pressed',String(topic===btn.dataset.tema)));
+    announce(topic==='lista' && count ? (transient ? 'Lista temporal de esta página.' :
+      'Guardados en este navegador. Tocá el marcador para quitar un video.') : '');
     for(const {section,rail,visible,update} of rails){
       section.hidden=visible().length===0;
       rail.scrollLeft=0;
@@ -192,9 +275,28 @@
   }
   $('#buscador').hidden=false;
   input.addEventListener('input',filter);
-  $('.empty button').addEventListener('click',()=>{input.value='';filter();input.focus();});
+  switches.forEach(btn=>btn.addEventListener('click',()=>{
+    topic=btn.dataset.tema;
+    filter();
+    btn.scrollIntoView({block:'nearest',inline:'nearest',behavior:motion()});
+  }));
+  input.addEventListener('keydown',event=>{
+    if(event.key!=='Enter' || event.isComposing) return;
+    const first=$('.episode:not([hidden]) .watch');
+    if(!first) return;
+    first.focus({preventScroll:true});
+    first.scrollIntoView({block:'center',inline:'nearest',behavior:motion()});
+  });
+  $('.empty button').addEventListener('click',()=>{
+    resetCatalog();
+    $('.temas').scrollLeft=0;
+    $('[data-tema="todo"]').focus();
+  });
   function resetCatalog(){
-    if(input.value){input.value='';filter();}
+    if(input.value || topic!=='todo'){
+      input.value='';topic='todo';filter();
+      $('.temas').scrollLeft=0;
+    }
   }
   $$('a[href="#programas"],a[href="#coberturas"]').forEach(a=>a.addEventListener('click',resetCatalog));
   window.addEventListener('hashchange',()=>{
@@ -202,7 +304,19 @@
       resetCatalog(); $('#coberturas').scrollIntoView();
     }
   });
-  window.addEventListener('pageshow',()=>{if(input.value)filter();});
+  function syncList() {
+    if(transient) return;
+    saved=readList();
+    updateMarks();
+    if(topic==='lista') filter();
+  }
+  window.addEventListener('storage',e=>{
+    if(e.key===listKey || e.key===null) syncList();
+  });
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted)syncList();
+    if(input.value)filter();
+  });
 
   const player = $('#player');
   const frame = $('#frame'), title = $('#video-title'), chapters = $('#chapters'), direct = $('#direct');
@@ -242,7 +356,7 @@
     title.textContent = $('h3',article).textContent;
     chapters.replaceChildren(...$$('.marks a',article).map(link => link.cloneNode(true)));
     if (!player.open || !sequence.includes(article)) {
-      sequence = normalize(input.value) ? rails.flatMap(row=>row.visible()) :
+      sequence = normalize(input.value) || topic!=='todo' ? rails.flatMap(row=>row.visible()) :
         rails.find(row=>row.rail.contains(article)).visible();
       $('#siguiente').hidden = $('#anterior').hidden = sequence.length<2;
     }
@@ -297,7 +411,7 @@
     });
     player.addEventListener('close', () => {
       frame.replaceChildren();
-      const target = lastFocus?.isConnected ? lastFocus : ($('.adl-continue .adl-play') || input);
+      const target = lastFocus?.isConnected && lastFocus.getClientRects().length ? lastFocus : ($('.adl-continue .adl-play') || input);
       target.focus({preventScroll:true});
     });
   }
