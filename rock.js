@@ -446,8 +446,16 @@
     start = null;
   }, {passive:false});
   song.addEventListener('touchcancel', () => {start = null;}, {passive:true});
-  if ('ResizeObserver' in window) new ResizeObserver(gap).observe(panel);
-  else window.addEventListener('resize',gap);
+  function fit() {
+    gap();
+    const row = document.activeElement;
+    if (!queue.hidden && queue.contains(row)) centerRow(row);
+  }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(fit);
+    observer.observe(panel);
+    observer.observe(queue);
+  } else window.addEventListener('resize',fit);
 
   function interrupt() {
     if (panel.hidden) return;

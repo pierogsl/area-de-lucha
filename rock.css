@@ -197,6 +197,36 @@ body{padding-bottom:var(--rock-gap,0px)}
  #rock #rock-queue button{grid-template-columns:18px minmax(0,1fr);gap:5px}
  .rock-time{display:none}
 }
+/* Algunos navegadores integrados dan al teléfono un ancho de escritorio.
+   Ajustar los controles junto con la barra táctil de la página. */
+@media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
+ #rock:not(.compact){
+   --unidad-rock:min(.23vw,2.75px);
+   right:max(3vw,env(safe-area-inset-right));width:calc(402 * var(--unidad-rock));
+   font-size:calc(16 * var(--unidad-rock));border-radius:.85em
+ }
+ #rock button{min-height:2.75em;min-width:2.75em;font-size:inherit}
+ .rock-screen{height:12.5em}
+ .rock-dial{padding-inline:.4em;grid-template-columns:minmax(0,1fr) 2.75em;grid-template-rows:2.75em 3.75em 3.125em 2.875em}
+ #rock .rock-list{font-size:.88em;gap:.4em;padding-inline:.35em}
+ #rock :is(.rock-list,.rock-close,.rock-skip,.rock-mute) .ico{width:1.3em;height:1.3em}
+ .rock-song{padding-inline:.45em}
+ .rock-song strong{font-size:1em}
+ .rock-song .ico{width:.82em;height:.82em}
+ .rock-song a{min-height:1.8em;gap:.25em}
+ .rock-song span,.rock-volume small,.rock-volume span,.rock-status{font-size:.82em}
+ #rock .rock-play{width:2.75em;height:2.75em}
+ .rock-volume span{width:3em}
+ .rock-volume input{height:2.75em;font-size:inherit}
+ .rock-volume input::-webkit-slider-thumb{width:1em;height:1em;margin-top:calc(2.5px - .5em)}
+ .rock-volume input::-moz-range-thumb{width:1em;height:1em}
+ #rock-queue{max-height:min(28dvh,13em);padding:.4em}
+ #rock #rock-queue button{grid-template-columns:1.4em 1fr 2.4em;gap:.55em;padding:.5em}
+ #rock-queue strong{font-size:.95em}
+ #rock-queue small,.rock-number,.rock-time{font-size:.82em}
+ #rock.manual:has(.rock-screen:empty) .rock-dial{grid-template-rows:2.75em auto 3em}
+ #rock.manual:has(.rock-screen:empty) .rock-song{padding-block:.5em}
+}
 @media(forced-colors:active){.rock-volume input{appearance:auto}}
 @media(prefers-reduced-motion:no-preference){
  @keyframes pulso-rock{from{transform:scaleY(.45)}to{transform:scaleY(1.42)}}
