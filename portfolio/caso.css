@@ -30,7 +30,14 @@ h1 em{display:block;font-style:normal;color:var(--c)}
 .primary:hover{background:var(--c);color:#000}
 .secondary{margin-left:20px}
 .links{gap:24px;font-size:14px;margin-top:26px;flex-wrap:wrap;color:var(--dim)}
-.links a{padding-block:8px;border-bottom:1px solid #ffffff60}
+.links a{display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid #ffffff60}
+[data-share]{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:7px;padding:6px 12px;color:var(--c);background:#001920;border:1px solid #00798a;font-weight:700;font-size:14px}
+[data-share]:hover{border-color:var(--c)}
+[data-share] svg{width:18px;height:18px}
+.compare [data-share]{margin-top:12px}
+.share-result:not(:empty){display:grid;gap:6px;margin-top:9px;color:var(--dim);font-size:15px}
+.share-result input{font:inherit;font-size:16px;min-width:0;width:min(100%,28em);color:white;background:#050507;border:1px solid var(--c);border-radius:6px;padding:10px}
+.share-result input:focus{outline:2px solid var(--c);outline-offset:3px}
 .status:not(:empty){margin-top:9px}
 .reel{grid-area:1/2/3/3;justify-self:center;width:min(89%,clamp(272px,38vh,391px))}
 .reel video{aspect-ratio:9/16;width:100%;border-radius:14px;box-shadow:0 18px 60px #0009;outline:1px solid #ffffff40;background:#0c0c10}
