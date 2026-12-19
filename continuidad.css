@@ -141,3 +141,55 @@
 @media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
   .adl-wa{font-size:3.4vw;min-height:10vw}
 }
+
+/* El título y la posición permanecen visibles al cambiar de video. */
+#video-position{
+  display:block;margin-bottom:4px;color:var(--cyan);font-size:clamp(11px,1vw,14px);
+  line-height:1.1;font-weight:740;text-transform:uppercase;letter-spacing:.08em;font-variant-numeric:tabular-nums;
+}
+#player .dismiss{flex:none}
+#player #chapters{scroll-padding-inline:13px}
+#player #chapters [aria-current]{background:#00dffc13}
+#player .panel-video{min-width:0}
+
+/* En un teléfono acostado, el panel puede desplazarse sin perder la imagen
+   ni superponer controles a los del reproductor de YouTube. */
+@media (orientation:landscape) and (min-width:540px) and (max-height:500px){
+  #player[open]{
+    display:grid;grid-template-columns:minmax(200px,1fr) clamp(248px,39%,364px);
+    grid-template-rows:auto minmax(200px,1fr);
+    border:0;border-radius:0;margin:auto;width:100%;max-width:100%;
+    height:100vh;max-height:100vh;height:100dvh;max-height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #player .player-head{grid-column:1/-1;padding:10px 14px 6px}
+  #player .player-head:before{top:4px}
+  #player .player-head h2{font-size:17px}
+  #player #frame{height:100%;max-height:none;aspect-ratio:auto;min-width:0}
+  #player .panel-video{
+    min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    border-left:1px solid var(--line);background:linear-gradient(135deg,#171e28,#111217 80%);
+  }
+  #player .adl-moment{gap:0 6px;padding:8px 10px 0}
+  #player .adl-share,#player .adl-wa{flex:1 1 auto;gap:5px;font-size:13px;padding:6px}
+  #player .adl-wa{padding-inline:0}
+  #player .adl-end:not(:empty){margin:8px;padding:10px}
+  #player .adl-end .adl-play{display:flex;flex-direction:column;align-items:start;gap:5px}
+  #player .adl-end img{display:none}
+  #player .adl-end .adl-from{min-height:28px;color:var(--cyan);background:none;padding:0}
+  #player #chapters{
+    flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;
+    scroll-snap-type:x proximity;scrollbar-width:thin;gap:6px;padding:5px 13px;
+  }
+  #player #chapters a{scroll-snap-align:start;flex:none;white-space:nowrap;padding-inline:9px}
+  #player .player-actions{gap:0 6px;padding:0 12px 6px}
+  #player .player-actions :is(button,a){font-size:14px;gap:5px}
+  #player #direct{order:3;width:100%;justify-content:center;border-top:1px solid var(--line)}
+}
+@media (min-width:800px) and (min-height:380px) and (max-height:500px){
+  #player #chapters{flex-wrap:wrap;overflow:visible;padding-block:10px}
+  #player #chapters a{
+    flex:1 1 calc(50% - 3px);min-width:0;white-space:normal;
+    padding:5px 9px;line-height:1.16;text-wrap:balance;justify-content:center;text-align:center;
+  }
+}

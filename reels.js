@@ -271,7 +271,10 @@
     const changing = dialog.open;
     // Mantener solo una reproducción, incluso al retroceder rápidamente.
     frame.replaceChildren();
-    if (!changing) dialog.showModal();
+    if (!changing) {
+      if (window.adlVisor) window.adlVisor.present(dialog,()=>selected?.querySelector('.ig-ver'));
+      else dialog.showModal();
+    }
     fit();
     frame.append(embed);
     if (changing && !reduced.matches && frame.animate) {
@@ -299,8 +302,11 @@
   back.addEventListener('click',()=>adjacent(-1));
   forward.addEventListener('click',()=>adjacent(1));
   exit.addEventListener('click',()=>dialog.close());
-  direct.addEventListener('click',()=>dialog.close());
-  destination.addEventListener('click',()=>dialog.close());
+  for (const link of [direct,destination]) link.addEventListener('click',e=>{
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button!==0) return;
+    if (link.target==='_self' && window.adlVisor?.follow(dialog,link)) e.preventDefault();
+    else dialog.close();
+  });
   dialog.addEventListener('click',e=>{
     if(e.target !== dialog) return;
     const b = dialog.getBoundingClientRect();

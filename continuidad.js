@@ -62,7 +62,7 @@
     return el;
   }
 
-  window.adlContinuidad = ({videos,player,open}) => {
+  window.adlContinuidad = ({videos,player,open,timeChanged}) => {
     const catalog = new Map(videos.map(card => {
       const id = card.dataset.video;
       const duration = card.querySelector('.thumb time').textContent.trim();
@@ -103,7 +103,9 @@
     wa.setAttribute('aria-label','Compartir este momento por WhatsApp');
     wa.addEventListener('click',()=>{ if (active) { tick(active); updateWhatsapp(active); } });
     bar.append(share,wa,status,manual);
-    frame.after(next,bar);
+    const panel = player.querySelector('.panel-video');
+    if (panel) panel.prepend(next,bar);
+    else frame.after(next,bar);
 
     // Las fichas del catálogo siguen disponibles para empezar desde cero.
     function cardLink(item,label,seconds){
@@ -133,6 +135,14 @@
       const row = element('div','adl-linked');
       row.append(cardLink(linked,'Momento compartido',Number(offset)));
       saved.before(row);
+      // Las apps de mensajería pueden quitar el fragmento. No competir con un
+      // ancla explícita ni con la restauración de posición al volver a la web.
+      if (!location.hash && performance.getEntriesByType('navigation')[0]?.type==='navigate') {
+        requestAnimationFrame(()=>{
+          if (!location.hash && !scrollY && !player.open)
+            document.getElementById('programas').scrollIntoView({block:'start',behavior:'instant'});
+        });
+      }
     }
 
     // Una sola marca por navegador. Un bloqueo de almacenamiento nunca
@@ -187,6 +197,7 @@
       if (seconds !== session.moment) {
         session.moment = seconds;
         updateWhatsapp(session);
+        timeChanged?.(session.item.card,seconds);
       }
       stamp.textContent = time(seconds);
       if (session.playing) {
@@ -254,7 +265,7 @@
         }});
       }).catch(()=>{}); // El iframe nativo sigue siendo reproducible.
     }
-    player.addEventListener('close',()=>{detach();render();});
+    player.addEventListener('close',()=>{if(!player.open){detach();render();}});
     window.addEventListener('pagehide',()=>{if (active) tick(active,true);});
     document.addEventListener('visibilitychange',()=>{if (document.hidden && active) tick(active,true);});
 

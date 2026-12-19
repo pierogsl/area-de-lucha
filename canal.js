@@ -59,6 +59,90 @@
       photo.scrollIntoView({block:'nearest', inline:'center', behavior:'instant'});
     }
   }));
+
+  // Una entrada transitoria por visor, nunca una por cambio de video. Mantener
+  // la URL del visitante y no guardar preferencias, búsquedas ni tiempos aquí.
+  // Este controlador también se usa en las dos historias, que solo tienen Reels.
+  const marker = 'adlVisor';
+  let activeView, lastView, returning, leaving = false;
+  const owns = view => view && history.state?.[marker] === view.id && location.href === view.url;
+  function present(dialog, currentLink) {
+    dialog.showModal();
+    const view = {dialog, currentLink, url:location.href, id:performance.timeOrigin + '-' + performance.now()};
+    try {
+      const state = history.state;
+      if (state != null && Object.getPrototypeOf(state) !== Object.prototype) return;
+      // Al volver con Adelante, reutilizar esa posición al volver a tocar la tarjeta.
+      const method = owns(lastView) ? 'replaceState' : 'pushState';
+      history[method]({...state,[marker]:view.id},'',view.url);
+    } catch { return; } // Sin acceso al historial conserva el cierre nativo.
+    returning = null;
+    activeView = lastView = view;
+    dialog.addEventListener('close', () => {
+      if (dialog.open || activeView !== view) return;
+      activeView = null;
+      // La X, el gesto y Escape deben consumir solo la entrada creada aquí.
+      if (!leaving && owns(view)) {
+        returning = {url:view.url,link:document.activeElement};
+        try { history.back(); } catch { returning = null; }
+      }
+    },{once:true});
+  }
+  function follow(dialog, link) {
+    if (activeView?.dialog !== dialog || !owns(activeView) || link.origin !== location.origin) return false;
+    // Reemplazar la posición del visor, sin competir con Atrás al abrir la historia.
+    activeView = null;
+    dialog.close();
+    location.replace(link.href);
+    return true;
+  }
+  window.adlVisor = {present, follow};
+  window.addEventListener('popstate', () => {
+    const target = returning;
+    returning = null;
+    // Con un fragmento en la URL, algunos navegadores vuelven a alinear el
+    // título después de popstate. Conservar dónde estaba leyendo la persona.
+    const from = activeView || target;
+    if (from?.url === location.href && !owns(lastView)) {
+      const y = scrollY;
+      requestAnimationFrame(() => {
+        if (!activeView && !leaving && location.href === from.url && scrollY !== y)
+          window.scrollTo({top:y,behavior:'instant'});
+      });
+    }
+    if (activeView && !owns(activeView)) {
+      const {dialog} = activeView;
+      activeView = null;
+      if (dialog.open) dialog.close();
+    } else if (target && target.url === location.href && !activeView) {
+      // Chromium puede quitar el foco después de popstate, incluso sin cambiar
+      // la URL. Devolverlo al control elegido solo si el usuario no lo movió.
+      const {link} = target;
+      const restore = () => {
+        if (activeView || leaving || location.href !== target.url || !link?.getClientRects().length) return;
+        if (document.activeElement === document.body) link.focus({preventScroll:true});
+      };
+      setTimeout(restore,0);
+      requestAnimationFrame(restore);
+    } else if (!activeView && owns(lastView)) {
+      // Adelante devuelve a la tarjeta sin iniciar una conexión o reproducción.
+      const view = lastView;
+      requestAnimationFrame(() => {
+        if (activeView || !owns(view)) return;
+        const link = view.currentLink();
+        if (!link?.getClientRects().length) return;
+        link.focus({preventScroll:true});
+        link.scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
+      });
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    leaving = true;
+    returning = null;
+    activeView = null;
+    $$('dialog[open]').forEach(d=>d.close());
+  });
+  window.addEventListener('pageshow',()=>{leaving=false;});
   if (!$('#player')) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -320,9 +404,30 @@
 
   const player = $('#player');
   const frame = $('#frame'), title = $('#video-title'), chapters = $('#chapters'), direct = $('#direct');
+  const position = $('#video-position'), panel = $('.panel-video',player);
   let sequence = [];
   let selected, lastFocus;
+  function markChapter(at, reveal) {
+    const links = $$('a',chapters);
+    if (!links.length) return;
+    const current = links.reverse().find(link=>Number(link.dataset.start)<=at);
+    const previous = $('[aria-current]',chapters);
+    if (current !== previous) {
+      previous?.removeAttribute('aria-current');
+      current?.setAttribute('aria-current','true');
+    }
+    // El reloj modifica la marca sin desplazar la tira que se está leyendo.
+    if (reveal && current && chapters.scrollWidth > chapters.clientWidth) {
+      const rect = current.getBoundingClientRect();
+      const parent = chapters.getBoundingClientRect();
+      if (rect.left < parent.left || rect.right > parent.right)
+        chapters.scrollLeft += rect.left - parent.left - 13;
+    }
+  }
   const continuidad = typeof player.showModal !== 'function' ? null : window.adlContinuidad?.({
+    timeChanged(article,seconds) {
+      if (player.open && selected === article) markChapter(seconds,false);
+    },
     videos,player,open(article,start,origin){
       if (article.hidden) resetCatalog();
       openPlayer(article,start,origin);
@@ -349,7 +454,7 @@
     direct.href = $('.watch',selected).href + (start ? '&t=' + start + 's' : '');
     frame.replaceChildren(iframe);
     continuidad?.attach(iframe,selected,start);
-    $$('a',chapters).forEach(a => Number(a.dataset.start) === start ? a.setAttribute('aria-current','true') : a.removeAttribute('aria-current'));
+    markChapter(start,true);
   }
   function openPlayer(article, start=0, origin) {
     selected = article;
@@ -360,12 +465,19 @@
         rails.find(row=>row.rail.contains(article)).visible();
       $('#siguiente').hidden = $('#anterior').hidden = sequence.length<2;
     }
+    if (position) {
+      const group = topic==='lista' ? 'Mi lista' : normalize(input.value) || topic!=='todo' ?
+        'Resultados' : article.closest('#coberturas') ? 'Coberturas' : 'Programas';
+      position.textContent = group + ' · ' + (sequence.indexOf(article)+1) + ' de ' + sequence.length;
+    }
     if (!player.open) {
       lastFocus = origin || $('.watch',article);
-      player.showModal();
+      present(player,()=>$('.watch',selected));
     }
+    chapters.scrollLeft = 0;
     playFrom(start,true);
     player.scrollTop = 0;
+    if (panel) panel.scrollTop = 0;
   }
   const modified = e => e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.button !== 0;
   if (typeof player.showModal === 'function') {
@@ -391,6 +503,19 @@
     }
     $('#siguiente').addEventListener('click',()=>navigate(1));
     $('#anterior').addEventListener('click',()=>navigate(-1));
+    player.addEventListener('keydown', e=>{
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat ||
+          !['ArrowLeft','ArrowRight'].includes(e.key) || e.target.closest('input,textarea,#frame')) return;
+      const dir = e.key==='ArrowRight' ? 1 : -1;
+      if (chapters.contains(e.target)) {
+        const links = $$('a',chapters);
+        const link = links[links.indexOf(e.target)+dir];
+        if (link) { e.preventDefault(); link.focus(); }
+      } else if (sequence.length>1 && !e.target.closest('.adl-end')) {
+        e.preventDefault();
+        navigate(dir);
+      }
+    });
     let gesture;
     player.addEventListener('touchstart',e=>{
       gesture=e.touches.length===1 && !e.target.closest('#frame, #chapters, button, a, input') ? e.touches[0] : null;
@@ -410,6 +535,7 @@
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) player.close();
     });
     player.addEventListener('close', () => {
+      if (player.open) return;
       frame.replaceChildren();
       const target = lastFocus?.isConnected && lastFocus.getClientRects().length ? lastFocus : ($('.adl-continue .adl-play') || input);
       target.focus({preventScroll:true});
