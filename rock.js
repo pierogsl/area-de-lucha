@@ -35,7 +35,10 @@
       <div class="rock-dial">
         <button type="button" class="rock-list" aria-expanded="false" aria-controls="rock-queue" aria-label="Lista de temas de rock nacional" title="Lista de temas">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h10M3 19h10M18 11l4 4-4 4"/></svg>
-          <span>Lista · ${tracks.length}</span>
+          <span>Lista</span>
+        </button>
+        <button type="button" class="rock-minimize" aria-label="Minimizar y pausar la música" title="Minimizar y pausar la música">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/></svg>
         </button>
         <button type="button" class="rock-close" aria-label="Cerrar y detener la música" title="Cerrar y detener la música">${icon('close')}</button>
         <div class="rock-song" aria-live="polite" aria-atomic="true">
@@ -78,15 +81,8 @@
   const deviceVolume = Math.abs(probe.volume - 0.2) > 0.01;
   slider.hidden = level.hidden = deviceVolume;
   find('.rock-volume small').hidden = !deviceVolume;
-  let index = 0, from = 0, volume = initial, muted = false, mode = 'on';
-  // Un acceso directo lleva a leer, ver un Reel o escuchar una entrevista.
-  // Esperar al botón Rock sin sobrescribir el volumen elegido en la portada.
-  let waitingForRock = (!!location.hash && location.hash !== '#rock')
-    || document.body.classList.contains('chronicle')
-    || new URLSearchParams(location.search).has('video')
-    || document.documentElement.dataset.entradaIg === '1'
-    || navigator.connection?.saveData === true
-    || ['2g','slow-2g'].includes(navigator.connection?.effectiveType);
+  let index = 0, from = 0, volume = initial, muted = false, mode = 'off';
+  let waitingForRock = true, minimized = false;
   let player, ready = false, changing = false, automatic = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
@@ -99,7 +95,6 @@
       from = Number.isFinite(saved.time) && saved.time > 0 ? Math.floor(saved.time) : 0;
       if (Number.isInteger(saved.volume) && saved.volume > 0 && saved.volume <= 100) volume = saved.volume;
       muted = saved.muted === true;
-      if (['on','off','paused','blocked'].includes(saved.mode)) mode = saved.mode;
     } catch { /* Se puede escuchar sin almacenamiento de sesión. */ }
   }
 
@@ -212,11 +207,13 @@
     panel.classList.toggle('sounding', playing);
     // Al pausar o si el navegador bloquea el sonido, el botón superior permite reanudar.
     // El video de YouTube permanece visible siempre que se reproduce.
-    if (mode !== 'off') panel.hidden = (small.matches || mode === 'blocked') && panel.classList.contains('compact');
+    panel.hidden = mode === 'off' || minimized ||
+      ((small.matches || mode === 'blocked') && panel.classList.contains('compact'));
     toggle.classList.toggle('is-playing', playing);
     toggle.classList.toggle('can-pause', active);
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    button(toggle, active ? 'Pausar rock nacional' : 'Escuchar rock nacional');
+    button(toggle, active ? 'Minimizar y pausar rock nacional' :
+      mode === 'paused' ? 'Reanudar rock nacional' : 'Escuchar rock nacional');
     button(play, active ? 'Pausar música' : 'Reproducir música');
     find('.rock-play b').textContent = mode === 'blocked' ? 'Activar rock' : 'Reanudar';
     gap();
@@ -374,6 +371,7 @@
   }
   function startTrack(auto = false) {
     waitingForRock = false;
+    minimized = false;
     automatic = auto;
     panel.hidden = false;
     panel.classList.remove('manual');
@@ -395,8 +393,16 @@
     if (mode === 'on') pause();
     else startTrack();
   }
+  function minimize() {
+    // Nunca dejar un video de YouTube reproduciéndose detrás de la portada.
+    minimized = true;
+    pause();
+    toggle.focus({preventScroll:true});
+  }
+  find('.rock-minimize').addEventListener('click', minimize);
   toggle.addEventListener('click', e => {
-    togglePlayback();
+    if (mode === 'on') minimize();
+    else startTrack();
     if (e.detail === 0 && mode === 'on' && !panel.hidden) play.focus({preventScroll:true});
   });
   play.addEventListener('click', togglePlayback);
@@ -477,25 +483,29 @@
     if (menu.getBoundingClientRect().bottom > panel.getBoundingClientRect().top) interrupt();
   }).observe(menu,{attributes:true,attributeFilter:['class']});
 
-  // No arrancar en una pestaña sin foco visual. Al volver, respetar pausa y cierre.
-  function begin() {
+  // El sonido de la intro se elige por separado. La portada siempre queda libre,
+  // incluso si había música al salir o se vuelve con el botón Atrás.
+  function begin(returning = false) {
     restore();
-    if (waitingForRock) mode = 'off';
-    const choice=document.documentElement.dataset.audioInicio;
-    delete document.documentElement.dataset.audioInicio;
-    if (choice==='silencio' && (mode==='on' || mode==='blocked')) {
-      mode='paused';
+    if (document.documentElement.dataset.audioInicio === 'silencio') {
+      waitingForRock = false;
+      mode = 'paused';
       save();
-    } else if (choice==='sonido' && mode==='blocked' && !muted) {
-      // Solo reintentar si el bloqueo fue del navegador. Respetar pausa y cierre.
-      mode='on';
     }
+    delete document.documentElement.dataset.audioInicio;
+    waitingForRock = true;
+    minimized = false;
+    mode = 'off';
+    panel.hidden = true;
+    panel.classList.remove('manual');
+    notify();
     label();
     volumeUI();
-    panel.hidden = mode === 'off';
     showList(false);
-    if (mode === 'on' && (deviceVolume || muted)) mode = 'blocked';
-    if (mode === 'on' && !document.hidden) startTrack(true);
+    // Un enlace explícito a #rock equivale a pedir el reproductor.
+    if (!returning && location.hash === '#rock' && !document.hidden &&
+        !new URLSearchParams(location.search).has('video') && !navigator.connection?.saveData &&
+        !['2g','slow-2g'].includes(navigator.connection?.effectiveType)) startTrack();
     else paint();
   }
   document.addEventListener('visibilitychange', () => {
@@ -503,7 +513,7 @@
     else if (mode === 'on' && !screen.firstElementChild) startTrack(true);
   });
   window.addEventListener('pagehide', () => { save(); dispose(); });
-  window.addEventListener('pageshow', e => { if (e.persisted) begin(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) begin(true); });
   window.addEventListener('hashchange', () => {
     if (location.hash === '#rock' && mode !== 'on') startTrack();
   });

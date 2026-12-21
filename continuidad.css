@@ -274,3 +274,24 @@
     padding:5px 9px;line-height:1.16;text-wrap:balance;justify-content:center;text-align:center;
   }
 }
+
+/* Accesos directos de la bio. Sin JS, se muestran los nueve enlaces. */
+.origen-opciones:not([hidden]),.origen-opciones [role=group]{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.origen-opciones{justify-content:space-between;margin:0 0 14px}
+.origen-opciones :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:42px;font-family:inherit;line-height:1.2}
+.origen-opciones button{border:1px solid var(--line);border-radius:24px;padding:0 15px;font-size:14px;font-weight:640;color:#dae3eb;background:#111a26;cursor:pointer}
+.origen-opciones button:hover{border-color:var(--cyan)}
+.origen-opciones button[aria-pressed=true]{color:#061019;background:var(--cyan);border-color:var(--cyan)}
+.origen-opciones a{font-size:14px;font-weight:700;color:var(--cyan);text-decoration:underline;text-underline-offset:4px}
+.origen-lista a[hidden]{display:none}
+.origen-lista img[src$="/pires.webp"]{object-position:50% 58%}
+.origen-lista img[src$="/vargas.webp"]{object-position:50% 16%}
+@media(max-width:620px){
+ .origen-opciones button{padding:0 10px}
+ .origen-opciones [role=group]{gap:4px}
+ .origen-opciones a{margin-left:auto}
+ .origen-opciones{margin-bottom:4px}
+}
+@media(max-width:370px){
+ .origen-opciones button{padding:0 6px;font-size:13px}
+}

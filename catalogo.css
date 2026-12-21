@@ -1,4 +1,4 @@
-/* Catálogo de la portada. La búsqueda y las selecciones comparten los dos carruseles. */
+/* Catálogo de la portada. La búsqueda abarca los tres carruseles. */
 #buscador {
   display:grid;grid-template-columns:minmax(0,480px) auto;
   gap:14px 22px;align-items:center;justify-content:space-between;
@@ -171,6 +171,12 @@
 .camino-videos,.convocar,.enviar-propuesta,.motivos{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
 .camino-videos{justify-content:space-between;gap:0 clamp(12px,2vw,36px)}
 .camino-videos .text-link{font-size:14px;gap:6px;margin-left:auto}
+.camino-videos .ver-reels{min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.camino-videos .ver-reels:not([hidden]) + a{display:none}
+#reels.buscando .ig-mas,#coberturas:has(+ #reels.buscando) .convocatoria{display:none}
+#reels.sin-coincidencias > :is(.section-head,.ig-opciones,#ig-cinta){display:none}
+#reels.sin-coincidencias .ig-redes{margin-top:0}
+#reels.buscando .ig-filtros button:disabled{opacity:.48;cursor:default}
 .pista-gesto{font-style:normal}
 @media(max-width:600px),(min-width:896px) and (max-width:1150px),(max-width:1366px) and (max-aspect-ratio:2/3){
   .pista-gesto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

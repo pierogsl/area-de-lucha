@@ -55,11 +55,12 @@ body{padding-bottom:var(--rock-gap,0px)}
 .rock-deck{display:grid;grid-template-columns: minmax(200px,1.17fr) minmax(0,1fr);background:linear-gradient(120deg,#102833,#10141c);border-radius:inherit}
 .rock-screen{height:200px;background:#030406;align-self:end}
 .rock-screen iframe{border:0;display:block;width:100%;height:100%}
-.rock-dial{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:44px 60px 50px 46px;padding-inline:7px}
+.rock-dial{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,min(33.33%,44px));grid-template-rows:44px 60px 50px 46px;padding-inline:7px}
 #rock .rock-list{justify-self:start;padding-inline:7px;gap:6px;font-size:13px;color:var(--cyan);font-weight:700;white-space:nowrap}
 #rock .rock-list[aria-expanded=true]{background:#173944}
-.rock-close{color:#c1c7cf}
-.rock-close .ico{width:21px;height:21px}
+.rock-minimize,.rock-close{color:#c1c7cf}
+.rock-minimize .ico,.rock-close .ico{width:21px;height:21px}
+#rock.compact .rock-minimize{display:none}
 .rock-song,.rock-skip,.rock-volume{grid-column:1/-1;min-width:0}
 .rock-song{line-height:1.2;touch-action:pan-y pinch-zoom;padding:0 8px;user-select:none}
 .rock-song a{gap:4px;min-height:24px}
@@ -95,11 +96,11 @@ body{padding-bottom:var(--rock-gap,0px)}
   grid-template-rows:minmax(44px,auto) 46px 44px;column-gap:4px;padding:4px 8px;
 }
 #rock.manual:has(.rock-screen:empty) .rock-song{
-  grid-column:1/3;grid-row:2;align-self:center;display:flex;gap:5px 10px;align-items:baseline;
+  grid-column:1/-1;grid-row:2;align-self:center;display:flex;gap:5px 10px;align-items:baseline;
 }
 #rock.manual:has(.rock-screen:empty) .rock-song a{min-width:0}
 #rock.manual:has(.rock-screen:empty) .rock-song strong{-webkit-line-clamp:1}
-#rock.manual:has(.rock-screen:empty) .rock-skip{grid-column:1/3;grid-row:3}
+#rock.manual:has(.rock-screen:empty) .rock-skip{grid-column:1/-1;grid-row:3}
 #rock.manual:has(.rock-screen:empty) .rock-volume{display:none}
 #rock.manual:has(.rock-screen:empty) .rock-prev{display:flex}
 
@@ -146,11 +147,15 @@ body{padding-bottom:var(--rock-gap,0px)}
  .rock-volume span{width:35px}
  #rock #rock-queue button{padding:9px 5px;grid-template-columns:20px 1fr 34px}
 }
+@media(max-width:384px){
+ #rock:not(.compact) .rock-list span{display:none}
+ #rock:not(.compact) :is(.rock-list,.rock-minimize,.rock-close){min-width:0;width:100%;padding-inline:0}
+}
 @media(max-width:370px){
  .rock-dial{padding-inline:0}
  .rock-song strong{font-size:14px}
  .rock-song span{font-size:12px}
- #rock:not(.compact) .rock-list span,.rock-volume span{display:none}
+ .rock-volume span{display:none}
  #rock:not(.compact) .rock-list svg{width:19px;height:19px}
  #rock .rock-next,#rock .rock-prev{min-width:32px;flex:1}
  #rock .rock-play{flex:none}
@@ -207,9 +212,9 @@ body{padding-bottom:var(--rock-gap,0px)}
  }
  #rock button{min-height:2.75em;min-width:2.75em;font-size:inherit}
  .rock-screen{height:12.5em}
- .rock-dial{padding-inline:.4em;grid-template-columns:minmax(0,1fr) 2.75em;grid-template-rows:2.75em 3.75em 3.125em 2.875em}
+ .rock-dial{padding-inline:.4em;grid-template-columns:minmax(0,1fr) repeat(2,2.75em);grid-template-rows:2.75em 3.75em 3.125em 2.875em}
  #rock .rock-list{font-size:.88em;gap:.4em;padding-inline:.35em}
- #rock :is(.rock-list,.rock-close,.rock-skip,.rock-mute) .ico{width:1.3em;height:1.3em}
+ #rock :is(.rock-list,.rock-minimize,.rock-close,.rock-skip,.rock-mute) .ico{width:1.3em;height:1.3em}
  .rock-song{padding-inline:.45em}
  .rock-song strong{font-size:1em}
  .rock-song .ico{width:.82em;height:.82em}

@@ -291,3 +291,8 @@
  #ig-tiras .ig-numero:has(b) span{display:none}
  #ig-tiras .ig-numero b{display:block;text-transform:uppercase;text-wrap:balance;font-size:clamp(15px,1.44vw,19px)}
 }
+
+/* Los recortes propios destacan su video completo. */
+.ig-pie .ig-destino[href^="https://www.youtube.com/"]{background:var(--ig-color);color:#070c13}
+.ig-pie .ig-destino[href^="https://www.youtube.com/"] .ico{color:inherit}
+.ig-pie .ig-destino[href^="https://www.youtube.com/"]~.ig-original{background:#171e28;color:#fff}

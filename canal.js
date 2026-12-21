@@ -260,9 +260,34 @@
   const videos = $$('.episode');
   const input = $('#buscar');
   const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\d]+/gu,' ').trim();
+  const reels = $('#reels');
+  const reelIndex = new Map($$('#ig-cinta .ig-item').map(card => {
+    const sport = $('.ig-tipo',card).textContent;
+    const aliases = sport.includes('BJJ') ? 'jiu jitsu jiujitsu brasileño' : '';
+    return [card, normalize([
+      $('h3',card).textContent, $('.ig-autor',card).textContent, sport,
+      aliases, 'Reels Instagram combate'
+    ].join(' '))];
+  }));
+  input.setAttribute('aria-label','Buscar programas, coberturas y Reels por nombre, deporte o tema');
+  input.setAttribute('aria-controls','episodios reportajes ig-cinta');
+  const reelShortcut = document.createElement('button');
+  reelShortcut.type = 'button';
+  reelShortcut.className = 'text-link ver-reels';
+  reelShortcut.setAttribute('aria-controls','ig-cinta');
+  reelShortcut.hidden = true;
+  $('#conteo').after(reelShortcut);
+  const firstReel = () => $('#ig-cinta .ig-item:not([hidden]) .ig-ver');
+  function focusResult(link) {
+    if (!link) return;
+    link.focus({preventScroll:true});
+    link.scrollIntoView({block:'center',inline:'nearest',behavior:motion()});
+  }
+  reelShortcut.addEventListener('click',()=>focusResult(firstReel()));
   const index = new Map(videos.map(el => [el, {
     title: normalize($('h3',el).textContent),
-    text: normalize(el.textContent + ' ' + (el.dataset.claves || '') + ' ' + (el.dataset.temas || '')),
+    text: normalize([el.textContent, el.dataset.claves, el.dataset.temas,
+      el.closest('#coberturas') ? 'coberturas' : 'programas'].join(' ')),
     chapters: $$('.marks a',el),
     topics: (el.dataset.temas || '').split(/\s+/),
     seconds: $('.thumb time', el).textContent.split(':').reduce((sum,unit)=>sum*60+Number(unit),0),
@@ -462,11 +487,12 @@
     return {section,rail,visible,rank,update};
   });
 
-  function filter(){
+  function updateResults(){
     const query=normalize(input.value);
-    const words=query.split(/\s+/);
-    rails.forEach(row=>row.rank(words));
-    const count=videos.filter(card=>!card.hidden).length;
+    const reelCount=query ? $$('#ig-cinta .ig-item:not([hidden])').length : 0;
+    const count=videos.filter(card=>!card.hidden).length + reelCount;
+    reelShortcut.hidden=!reelCount;
+    reelShortcut.textContent=reelCount===1 ? 'Ver 1 Reel' : 'Ver '+reelCount+' Reels';
     const narrowed = !!query || topic !== 'todo';
     $('#programas').classList.toggle('con-seleccion',narrowed);
     $('#programas').classList.toggle('vista-lista',topic==='lista');
@@ -475,9 +501,30 @@
     $('.empty').hidden=!!count;
     $('.empty span').textContent=topic==='lista' && !saved.size ?
       'Todavía no guardaste videos. Tocá el marcador de una portada para agregarla a Mi lista.' :
-      'No encontramos videos con esa selección. Probá con otra palabra.';
+      'No encontramos coincidencias. Probá con otra palabra o cambiá el filtro.';
+  }
+  // Las búsquedas abarcan el archivo y los Reels. Sin texto, los controles
+  // de cada sección vuelven a funcionar de manera independiente.
+  function filter(){
+    const query=normalize(input.value);
+    const words=query.split(/\s+/);
+    rails.forEach(row=>row.rank(words));
+    if(query || reels.classList.contains('buscando')){
+      // Los Reels del tatami son de combate. No tienen duración verificada
+      // ni marcador de Mi lista, que corresponden a los videos del archivo.
+      const allowed = topic==='todo' || topic==='combate';
+      const matches=new Set();
+      for(const [card,text] of reelIndex){
+        card.hidden=!!query && (!allowed || !words.every(word=>text.includes(word)));
+        if(!card.hidden) matches.add(card);
+      }
+      reels.classList.toggle('buscando',!!query);
+      reels.classList.toggle('sin-coincidencias',!!query && !matches.size);
+      reels.dispatchEvent(new CustomEvent('adl:buscar-reels',{detail:query ? matches : null}));
+    }
+    updateResults();
     switches.forEach(btn=>btn.setAttribute('aria-pressed',String(topic===btn.dataset.tema)));
-    announce(topic==='lista' && count ? (transient ? 'Lista temporal de esta página.' :
+    announce(topic==='lista' && $('.empty').hidden ? (transient ? 'Lista temporal de esta página.' :
       'Guardados en este navegador. Tocá el marcador para quitar un video.') : '');
     for(const {section,rail,visible,update} of rails){
       section.hidden=visible().length===0;
@@ -486,6 +533,7 @@
     }
     scrollUpdate();
   }
+  reels.addEventListener('adl:disciplina',updateResults);
   $('#buscador').hidden=false;
   input.addEventListener('input',filter);
   switches.forEach(btn=>btn.addEventListener('click',()=>{
@@ -495,10 +543,8 @@
   }));
   input.addEventListener('keydown',event=>{
     if(event.key!=='Enter' || event.isComposing) return;
-    const first=$('.episode:not([hidden]) .watch');
-    if(!first) return;
-    first.focus({preventScroll:true});
-    first.scrollIntoView({block:'center',inline:'nearest',behavior:motion()});
+    const first=$('.episode:not([hidden]) .watch') || (!reelShortcut.hidden && firstReel());
+    if(first) { event.preventDefault(); focusResult(first); }
   });
   $('.empty button').addEventListener('click',()=>{
     resetCatalog();
@@ -511,8 +557,12 @@
       $('.temas').scrollLeft=0;
     }
   }
-  $$('a[href="#programas"],a[href="#coberturas"]').forEach(a=>a.addEventListener('click',resetCatalog));
+  $$('a[href="#programas"],a[href="#coberturas"],a[href="#reels"]').forEach(a=>a.addEventListener('click',resetCatalog));
   window.addEventListener('hashchange',()=>{
+    if(location.hash==='#reels' && reels.classList.contains('buscando')){
+      resetCatalog(); reels.scrollIntoView();
+    }
+    if(location.hash.startsWith('#reel-') && document.getElementById(location.hash.slice(1))?.closest('.ig-item[hidden]')) resetCatalog();
     if(location.hash==='#coberturas' && $('#coberturas').hidden){
       resetCatalog(); $('#coberturas').scrollIntoView();
     }

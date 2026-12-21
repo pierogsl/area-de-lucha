@@ -433,3 +433,26 @@
     return {attach,detach,seek};
   };
 })();
+
+// No se envía información a terceros. El evento local solo incluye IDs del catálogo.
+(() => {
+  const group = document.querySelector('.origen-opciones');
+  if (!group) return;
+  const buttons = [...group.querySelectorAll('[data-ver]')];
+  const links = [...document.querySelectorAll('.origen-lista [data-grupo]')];
+  const known = new Set(links.map(a=>new URL(a.href).searchParams.get('v')));
+  for (const button of buttons) button.addEventListener('click',()=>{
+    for (const other of buttons) other.setAttribute('aria-pressed', String(other===button));
+    for (const link of links) link.hidden = button.dataset.ver!=='todos' && link.dataset.grupo!==button.dataset.ver;
+  });
+  group.hidden = false;
+  document.addEventListener('click',e=>{
+    const link = e.target.closest('.origen-lista a, #ig-viewer .ig-destino');
+    if (!link || e.defaultPrevented) return;
+    const url = new URL(link.href);
+    const video = url.searchParams.get('v');
+    if (url.hostname!=='www.youtube.com' || !known.has(video)) return;
+    const origen = link.closest('#ig-viewer') ? 'reel' : 'portada';
+    document.dispatchEvent(new CustomEvent('adl:youtube',{detail:{origen,video}}));
+  });
+})();

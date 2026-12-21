@@ -58,17 +58,36 @@
   else window.addEventListener('resize',update);
   const filters = root.querySelector('.ig-filtros');
   if (filters) filters.hidden = false;
+  let matches = null, priorTab;
+  const belongs = (card, choice) => choice==='todos' || card.dataset.disciplina===choice || card.dataset.disciplina==='ambos';
   function filter(tab) {
     const choice = tab.dataset.grupo;
     tabs.forEach(btn => btn.setAttribute('aria-pressed', String(btn === tab)));
     cards.forEach(card=>{
-      card.hidden = !['todos', card.dataset.disciplina].includes(choice) && card.dataset.disciplina !== 'ambos';
+      card.hidden = (matches && !matches.has(card)) || !belongs(card,choice);
     });
     strip.scrollLeft = 0;
-    counter.textContent = visible().length + ' Reels';
+    const count = visible().length;
+    counter.textContent = count===1 ? '1 Reel' : count+' Reels';
     update();
   }
-  tabs.forEach(tab => tab.addEventListener('click',()=>filter(tab)));
+  // La búsqueda global empieza con todas las disciplinas y preserva la
+  // elección previa del visitante para cuando borre el texto.
+  root.addEventListener('adl:buscar-reels',event=>{
+    if (!tabs.length) return;
+    const all = tabs.find(tab=>tab.dataset.grupo==='todos');
+    if (!matches) priorTab = tabs.find(tab=>tab.getAttribute('aria-pressed')==='true');
+    matches = event.detail;
+    for (const tab of tabs) {
+      tab.disabled = !!matches && !cards.some(card=>matches.has(card) && belongs(card,tab.dataset.grupo));
+    }
+    counter.setAttribute('aria-live',matches ? 'off' : 'polite');
+    filter(matches ? all : priorTab || all);
+  });
+  tabs.forEach(tab => tab.addEventListener('click',()=>{
+    filter(tab);
+    if (matches) root.dispatchEvent(new Event('adl:disciplina'));
+  }));
   function highlight() {
     const chosen = shared.get(location.hash);
     const old = strip.querySelector('.ig-elegido');
