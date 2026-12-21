@@ -264,7 +264,8 @@
       const caption = source ? 'Ver en YouTube' : 'Historia del ' + topic;
       destination.href = source ? 'https://www.youtube.com/watch?v=' + source : '/' + topic.toLowerCase() + '/';
       destination.target = source ? '_blank' : '_self';
-      destination.rel = 'noopener noreferrer';
+      destination.rel = source ? 'noopener' : 'noopener noreferrer';
+      destination.referrerPolicy = source ? 'strict-origin' : 'no-referrer';
       destination.querySelector('b').textContent = caption;
       destination.querySelector('use').setAttribute('href',source ? '#play' : '#out');
       destination.setAttribute('aria-label',source ? caption + ' · ' + label : caption);

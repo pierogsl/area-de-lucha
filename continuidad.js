@@ -141,7 +141,7 @@
       const cta = link.querySelector('.adl-from').lastChild;
       const url = linked.card.querySelector('.watch').href;
       const caption = element('span','adl-part');
-      const clock = element('span','adl-elapsed');
+      const duration = element('span','adl-elapsed','Duración total '+time(linked.seconds));
       const reset = element('button','adl-return');
       const track = element('div','adl-track');
       const scale = element('div','adl-scale');
@@ -174,7 +174,7 @@
       }
       scale.append(slider,ticks);
       track.append(back,scale,ahead);
-      chooser.append(clock,track,caption,reset,announce);
+      chooser.append(duration,track,caption,reset,announce);
       row.append(link,chooser);
       saved.before(row);
 
@@ -192,11 +192,12 @@
         ahead.setAttribute('aria-disabled',String(at===linked.seconds-1));
         slider.setAttribute('aria-valuetext',display+' de '+linked.duration+(chapter?' · '+chapter:''));
         caption.textContent = chapter || 'Elegí dónde empezar';
-        clock.textContent = display+' / '+linked.duration;
-        reset.textContent = at===initial ? 'Ir al inicio' : 'Volver a '+time(initial);
+        const toShared = initial > 0 && at !== initial;
+        reset.textContent = 'Volver a '+time(toShared ? initial : 0);
+        reset.setAttribute('aria-label',reset.textContent+(toShared ? ', momento compartido' : ', inicio del video'));
         reset.disabled = !at && !initial;
         link.href = url + (at ? '&t='+at+'s' : '');
-        cta.textContent = at ? 'Ver desde '+display : 'Ver desde el inicio';
+        cta.textContent = 'Ver desde '+display;
       }
       slider.addEventListener('input',choose);
       slider.addEventListener('change',choose);
@@ -453,6 +454,6 @@
     const video = url.searchParams.get('v');
     if (url.hostname!=='www.youtube.com' || !known.has(video)) return;
     const origen = link.closest('#ig-viewer') ? 'reel' : 'portada';
-    document.dispatchEvent(new CustomEvent('adl:youtube',{detail:{origen,video}}));
+    document.dispatchEvent(new CustomEvent('adl:youtube',{detail:{origen,video,accion:'ver'}}));
   });
 })();
