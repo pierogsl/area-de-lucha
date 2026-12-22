@@ -94,7 +94,11 @@
     wa.target = '_blank';
     wa.rel = 'noopener noreferrer';
     wa.setAttribute('aria-label','Compartir este momento por WhatsApp');
-    wa.addEventListener('click',()=>{ if (active) { tick(active); updateWhatsapp(active); } });
+    // Actualizar al activar o copiar el enlace, incluso entre dos tics del reloj.
+    const syncMoment = () => { if (active) tick(active); };
+    for (const link of [direct,wa]) {
+      for (const event of ['click','auxclick','contextmenu']) link.addEventListener(event,syncMoment);
+    }
     bar.append(share,wa,status,manual);
     const panel = player.querySelector('.panel-video');
     if (panel) panel.prepend(next,bar);
@@ -259,7 +263,7 @@
     let active, watched = 0;
     function setMoment(session,seconds){
       session.moment = seconds;
-      updateWhatsapp(session);
+      updateLinks(session);
       timeChanged?.(session.item.card,seconds);
       stamp.textContent = time(seconds);
     }
@@ -293,7 +297,9 @@
       } catch { return; }
       if (!Number.isFinite(at) || at<0 || !Number.isFinite(duration) || duration<=0) return;
       const now = performance.now();
-      const seconds = Math.floor(at);
+      // La posición final suele coincidir con la duración. Enlazar siempre
+      // un segundo reproducible según el medio y el catálogo.
+      const seconds = Math.min(Math.floor(at),Math.ceil(duration)-1);
       if (session.pending) {
         const jump = session.pending;
         const elapsed = (now-jump.since)/1000;
@@ -358,7 +364,7 @@
       const session = active = {iframe,item,moment:start,storedAt:0,playing:false};
       resetActions(session);
       if (start) session.pending = {seconds:start,since:performance.now()};
-      updateWhatsapp(session);
+      updateLinks(session);
       action.textContent = start ? 'Compartir desde' : 'Compartir video';
       stamp.textContent = start ? time(start) : '';
       window.adlYouTube().then(YT=>{
@@ -380,7 +386,7 @@
             // Acercar la salida al error y no mostrar dos veces la misma acción.
             direct.hidden = true;
             const link = element('a','text-link','Abrir en YouTube');
-            link.href = item.card.querySelector('.watch').href + (session.moment ? '&t='+session.moment+'s' : '');
+            link.href = direct.href;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             next.replaceChildren(element('span','','El video no se pudo reproducir acá.'),link);
@@ -400,8 +406,9 @@
       url.hash = 'programas';
       return {url,at};
     }
-    function updateWhatsapp(session) {
+    function updateLinks(session) {
       const {url,at} = shareURL(session);
+      direct.href = session.item.card.querySelector('.watch').href + (at ? '&t='+at+'s' : '');
       wa.href = 'https://wa.me/?text=' + encodeURIComponent(session.item.title + ' · Área de Lucha' + (at ? ' · ' + time(at) : '') + ' ' + url.href);
     }
     share.addEventListener('click',async()=>{

@@ -1,4 +1,9 @@
-/* Los tres originales se abren incluso sin JavaScript y sin cargar un reproductor. */
+/* Los originales se abren incluso sin JavaScript y sin cargar un reproductor. */
+#agenda-adl{flex-wrap:wrap;row-gap:5px}
+#agenda-adl time{color:var(--cyan);font-variant-numeric:tabular-nums;letter-spacing:.07em}
+#agenda-adl time,#agenda-adl span{min-width:0}
+#agenda-adl.programado{letter-spacing:.09em;font-size:clamp(11px,1vw,14px);line-height:1.4}
+#agenda-adl.programado time{font-size:1.06em}
 .portadas .ctas .acceso-ig .ico{transform:none;color:var(--cyan);margin:0}
 .originales{padding:clamp(16px,2vw,30px) 0 clamp(22px,2.4vw,36px)}
 .origen-titulo,.origen-titulo h2,.origen-titulo span,.origen-lista small{display:flex;align-items:center}
@@ -32,9 +37,23 @@
   .origen-lista strong{font-size:clamp(15px,4.1vw,20px)}
   .origen-lista .ico{width:30px;height:30px}
 }
-@media(max-width:360px){
-  .origen-titulo span{font-size:0;gap:0}
+@media(max-width:370px){
+  .origen-titulo span{font-size:12px;gap:3px}
+  .origen-titulo h2{font-size:18px}
+  .origen-titulo .slash{display:none}
   .origen-lista .ico{width:26px;height:26px;padding:5px}
+}
+@media(max-width:420px) and (max-height:650px){
+  .origen-lista a{padding-block:6px}
+  .origen-titulo{margin-bottom:6px}
+}
+/* Con el celular acostado, mostrar el primer par al filtrar entrevistas. */
+@media(min-width:550px) and (max-width:1000px) and (max-height:480px){
+  .origen-lista{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .origen-lista a{grid-template-columns:27% minmax(0,1fr) auto;gap:9px;padding-block:9px}
+  .origen-lista strong{font-size:16px}
+  .origen-lista .ico{width:26px;height:26px;padding:5px}
+  .origen-lista span{overflow-wrap:anywhere}
 }
 @media(min-width:701px) and (max-width:1366px) and (max-aspect-ratio:2/3){
   .origen-titulo h2{font-size:5.6vw}

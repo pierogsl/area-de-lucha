@@ -1,3 +1,46 @@
+// Los horarios salen de la programación confirmada de YouTube, en hora argentina.
+// No exponer enlaces privados. Tras el último turno se restaura la presentación.
+(() => {
+  const line = document.getElementById('agenda-adl');
+  const reason = document.getElementById('motivo-adl');
+  if (!line || !reason) return;
+  const label = line.querySelector('span'), date = line.lastElementChild;
+  const original = [label.textContent, reason.textContent];
+  const schedule = [
+    ['2026-12-22T19:30:00-03:00','video','Al mismo ritmo'],
+    ['2026-12-23T19:30:00-03:00','Short','Bastones en cruce'],
+    ['2026-12-26T19:30:00-03:00','Short','El giro bajo']
+  ];
+  const time = document.createElement('time');
+  const formatter = new Intl.DateTimeFormat('es-AR', {day:'numeric',month:'short',timeZone:'America/Argentina/Buenos_Aires'});
+  let timer;
+  function sync() {
+    clearTimeout(timer);
+    const now = Date.now();
+    const next = schedule.find(([iso]) => Date.parse(iso) > now);
+    const week = 7*86400000;
+    if (!next || Date.parse(next[0]) - now > week) {
+      time.replaceWith(date);
+      line.classList.remove('programado');
+      [label.textContent,reason.textContent] = original;
+      if (next) timer = setTimeout(sync, Math.min(86400000,Date.parse(next[0])-now-week));
+      return;
+    }
+    const [iso,type,title] = next;
+    line.classList.add('programado');
+    label.textContent = 'Próximo '+type;
+    time.dateTime = iso;
+    time.textContent = formatter.format(new Date(iso))+' · '+iso.slice(11,16)+' (AR)';
+    date.replaceWith(time);
+    reason.textContent = 'Suscribite y seguí «'+title+'» en YouTube.';
+    timer = setTimeout(sync, Date.parse(iso)-now+50);
+  }
+  sync();
+  window.addEventListener('pageshow',sync);
+  window.addEventListener('pagehide',()=>clearTimeout(timer));
+  document.addEventListener('visibilitychange',()=>{if (!document.hidden) sync()});
+})();
+
 (() => {
   'use strict';
   const $ = (q, el = document) => el.querySelector(q);

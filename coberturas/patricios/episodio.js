@@ -1,7 +1,9 @@
 (() => {
   'use strict';
-  const frame = document.querySelector('#video iframe');
   const stage = document.getElementById('video');
+  // El iframe de la plantilla sigue inerte hasta conocer el segundo de inicio.
+  // La segunda rama cubre una página anterior que aún esté en caché.
+  const frame = stage.querySelector('template')?.content.querySelector('iframe') || stage.querySelector('iframe');
   const embed = frame.src;
   const chapters = [...document.querySelectorAll('a[data-segundo]')];
   const outside = document.getElementById('fuera');
@@ -43,7 +45,7 @@
     // El recambio conserva una sola entrada de historial al navegar por capítulos.
     const replacement = frame.cloneNode(false);
     replacement.src = player.href;
-    stage.querySelector('iframe').replaceWith(replacement);
+    stage.replaceChildren(replacement);
     if (pressed) {
       try { history.replaceState(history.state,'',seconds ? '?t=' + seconds : location.pathname); } catch {}
       const rect = stage.getBoundingClientRect();
@@ -53,7 +55,8 @@
   }
 
   const initial = new URLSearchParams(location.search).get('t');
-  if (/^[1-9]\d{0,4}$/.test(initial) && Number(initial) < duration) select(Number(initial));
+  const start = /^[1-9]\d{0,4}$/.test(initial) && Number(initial) < duration ? Number(initial) : 0;
+  if (start || !frame.isConnected) select(start);
 
   for (const a of chapters) {
     a.addEventListener('click',event => {

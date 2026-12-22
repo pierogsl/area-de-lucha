@@ -6,6 +6,11 @@ body{isolation:isolate;background:transparent}
   position:fixed;inset:-8%;background:#050712 url('/assets/cielo-adl.webp') center/cover no-repeat;
 }
 .cielo-adl{z-index:-3;opacity:.46}
+/* Conservar los colores del cielo sin transferir la textura en modo de ahorro. */
+.fondo-ligero .cielo-adl,.fondo-ligero #intro-adl::before{
+  background-image:radial-gradient(ellipse at 5% 19%,#621342,transparent 64%),
+                   radial-gradient(ellipse at 95% 89%,#073170,transparent 58%);
+}
 .cielo-adl::after{
   content:"";position:absolute;inset:0;
   background:radial-gradient(ellipse at 48% 40%,#05060bd9 3%,#08091072 36%,transparent 80%),

@@ -1,6 +1,14 @@
 .chronicle{--years:62px;--cream:#fff6e8}
 .chronicle nav a[aria-current],.chronicle nav a:hover,.chronicle .text-link,.chronicle .topic{color:var(--accent)}
 .chronicle nav a[aria-current]:after{background:var(--accent)}
+/* Al ampliar la letra, el menú conserva su ancho desplazable hasta que
+   la cabecera se pliega. Los controles de la derecha permanecen a la vista. */
+@media (min-width:896px) and (aspect-ratio > 2/3),(min-width:1367px){
+  .chronicle .top:not(.plegada) #menu:not(.open){
+    min-width:0;overflow-x:auto;overscroll-behavior-inline:contain
+  }
+  .chronicle .top:not(.plegada) #menu:not(.open) a:focus-visible{outline-offset:-3px}
+}
 .cover{min-height:clamp(490px,43.8vw,800px)}
 .cover .wrap{padding-top:30px;padding-bottom:38px}
 .cover .tapa img{object-position:var(--focus) 40%}
