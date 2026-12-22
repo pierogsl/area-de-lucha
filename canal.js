@@ -612,7 +612,7 @@
     // Atrás puede restaurar el desplazamiento anterior al filtro y dejar el
     // teclado en el buscador, varias pantallas por encima del destino.
     const hash = location.hash, origin = document.activeElement;
-    if (!['#equipo','#contacto','#coberturas','#auspiciantes'].includes(hash) ||
+    if (!['#equipo','#contacto','#coberturas'].includes(hash) ||
         !origin?.closest('#programas,#coberturas') || $(hash).contains(origin)) return;
     requestAnimationFrame(()=>{
       if (location.hash!==hash || document.activeElement!==origin) return;
@@ -880,8 +880,6 @@
   const proposals = $('.propuestas');
   if (proposals) {
     const texts = new Map([
-      ['auspicio',['Auspicio de una cobertura o serie de entrevistas',
-        '¡Hola, Área de Lucha! Somos [marca] y queremos acompañar [torneo o serie] en [lugar y fecha]. ¿Nos cuentan qué incluye el auspicio y qué presupuesto tendría?']],
       ['cobertura',['Invitación a cubrir un torneo',
         '¡Hola, Área de Lucha! Queremos invitarlos a cubrir [torneo] de [deporte] el [fecha y hora] en [lugar y ciudad]. Participan [atletas o equipos]. Nos gustaría que cuenten [historia].']],
       ['entrevista',['Propuesta de entrevista',
@@ -896,8 +894,6 @@
       controls.forEach(btn=>btn.setAttribute('aria-expanded',String(key===btn.dataset.motivo)));
       resetNotices();
       area.hidden = !data;
-      if (data) area.dataset.motivoActual=key;
-      else delete area.dataset.motivoActual;
       message.textContent = data ? data[1] : '';
       if (!data) {draft.removeAttribute('href');return;}
       draft.href = mail.href + '?subject=' + encodeURIComponent(data[0]) + '&body=' + encodeURIComponent(data[1]);
@@ -907,17 +903,8 @@
     }));
     $$('a[data-proponer]').forEach(link=>link.addEventListener('click', e=>{
       if (modified(e)) return;
-      const key=link.dataset.proponer;
-      choose(key);
-      if (key==='auspicio') requestAnimationFrame(()=>{
-        if (location.hash==='#contacto' && !area.hidden) controls.find(btn=>btn.dataset.motivo===key)?.focus({preventScroll:true});
-      });
+      choose(link.dataset.proponer);
     }));
-    draft.addEventListener('click',e=>{
-      if(!e.defaultPrevented && !area.hidden && area.dataset.motivoActual==='auspicio'){
-        document.dispatchEvent(new CustomEvent('adl:auspicio',{detail:{accion:'abrir-correo'}}));
-      }
-    });
     $('#copiar-texto').addEventListener('click',()=>copyText(message,notice,'Texto'));
     $('#proponer').textContent = 'Elegí una opción para armar tu mensaje al equipo.';
     proposals.hidden = false;

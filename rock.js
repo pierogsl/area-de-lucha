@@ -4,7 +4,7 @@
   if (document.documentElement.classList.contains('con-intro')) {
     await new Promise(done => window.addEventListener('adl-portada',done,{once:true}));
   }
-  const tracks = [
+  const catalog = [
     {"id":"oPuD8otUMjg","title":"Sucio y desprolijo","artist":"Divididos","duration":"4:23","version":"Teatro Flores, 2015"},
     {"id":"-7A84sr-olY","title":"El final es en donde partí","artist":"La Renga con Alejandro Sokol","duration":"4:50","version":"River, 2004"},
     {"id":"e5egGC28OcY","title":"Antes y después","artist":"Ciro y Los Persas","duration":"5:50","version":"Ferro, 2014"},
@@ -18,8 +18,28 @@
     {"id":"PscqlWFhXyc","title":"Tan solo","artist":"Ciro y Los Persas","duration":"7:16","version":"Ferro, 2014"},
     {"id":"FD_6yuOW0io","title":"¿Qué ves?","artist":"Divididos","duration":"5:47","version":"Teatro Flores, 2015"},
     {"id":"icr2mwMGz8M","title":"Ruta 66","artist":"Pappo","duration":"3:20","version":"En vivo"},
-    {"id":"4RRpAZkqv38","title":"Sucio y desprolijo","artist":"Divididos con Tano Marciello y Alambre González","duration":"5:53","version":"Argentinos Juniors, 2024"}
+    {"id":"4RRpAZkqv38","title":"Sucio y desprolijo","artist":"Divididos con Tano Marciello y Alambre González","duration":"5:53","version":"Argentinos Juniors, 2024"},
+    {"id":"-XIeMp4zQC4","title":"De música ligera","artist":"Soda Stereo","duration":"4:24","version":"Gira Me Verás Volver"},
+    {"id":"PgEYmNmMFEQ","title":"El amor después del amor","artist":"Fito Páez","duration":"6:06","version":"20 años, en vivo"},
+    {"id":"eXkA1Cjr7cU","title":"Irresponsables","artist":"Babasónicos","duration":"2:40","version":"Desde Adentro, en vivo"},
+    {"id":"hMmfSzcZTFA","title":"Un millón de años luz","artist":"Gustavo Cerati","duration":"5:27","version":"11 Episodios Sinfónicos"},
+    {"id":"Mm3IgrVsu24","title":"Demoliendo hoteles","artist":"Charly García","duration":"2:08","version":"Videoclip, 1985"},
+    {"id":"Nh26cDCPlKo","title":"Matador","artist":"Los Fabulosos Cadillacs","duration":"4:53","version":"Theater at Madison Square Garden"},
+    {"id":"UoCwS_WMfEk","title":"Nada salvaje","artist":"Eruca Sativa","duration":"5:01","version":"En vivo, edición 2018"},
+    {"id":"--kCD9UyhuE","title":"Por mil noches","artist":"Airbag","duration":"7:50","version":"Vélez, 2023"}
   ];
+  // Estaciones meteorológicas argentinas. Cada recorrido conserva las 22 grabaciones.
+  // Se fija al entrar para que el cambio de estación no corte el tema en curso.
+  const month = Number(new Intl.DateTimeFormat('en-US',{month:'numeric',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date()));
+  const season = Math.floor(month % 12 / 3);
+  const seasonName = ['Verano','Otoño','Invierno','Primavera'][season];
+  const mixes = [
+    [0,1,2,14,19,6,9,16,3,20,5,7,15,4,10,18,17,12,21,11,8,13],
+    [15,6,0,17,10,9,3,21,12,4,14,5,20,2,18,1,16,7,11,19,13,8],
+    [20,1,5,21,4,12,16,0,18,19,3,13,8,6,2,11,14,7,9,10,17,15],
+    [14,2,19,0,16,10,15,7,9,17,3,11,21,6,1,20,5,18,12,4,13,8],
+  ];
+  const tracks = mixes[season].map(i=>catalog[i]);
   const toggle = document.getElementById('rock-toggle');
   const panel = document.getElementById('rock');
   if (!toggle || !panel) return;
@@ -35,10 +55,14 @@
       <div class="rock-dial">
         <button type="button" class="rock-list" aria-expanded="false" aria-controls="rock-queue" aria-label="Lista de temas de rock nacional" title="Lista de temas">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h10M3 19h10M18 11l4 4-4 4"/></svg>
-          <span>Lista</span>
+          <span>${seasonName}</span>
         </button>
-        <button type="button" class="rock-minimize" aria-label="Minimizar y pausar la música" title="Minimizar y pausar la música">
+        <button type="button" class="rock-minimize" aria-label="Minimizar el video" title="Minimizar el video">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15h14"/></svg>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
+        </button>
+        <button type="button" class="rock-move" aria-label="Mover el reproductor a la otra esquina" title="Mover a la otra esquina">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v5h5m6-16h5v5M4 20 20 4"/></svg>
         </button>
         <button type="button" class="rock-close" aria-label="Cerrar y detener la música" title="Cerrar y detener la música">${icon('close')}</button>
         <div class="rock-song" aria-live="polite" aria-atomic="true">
@@ -66,6 +90,9 @@
   const screen = find('.rock-screen');
   const queue = find('#rock-queue');
   const list = find('.rock-list');
+  const playlistTitle = seasonName + ' · ' + tracks.length + ' temas de rock nacional';
+  button(list,'Lista de ' + playlistTitle);
+  queue.setAttribute('aria-label',playlistTitle);
   const status = find('.rock-status');
   const song = find('.rock-song');
   const direct = find('.rock-song a');
@@ -73,6 +100,8 @@
   const mute = find('.rock-mute');
   const slider = find('.rock-volume input');
   const level = find('.rock-volume span');
+  const sizeButton = find('.rock-minimize');
+  const moveButton = find('.rock-move');
   const entry = 'adl-rock-v1';
   const initial = 20;
   // Algunos teléfonos solo admiten variar el nivel con las teclas físicas.
@@ -82,19 +111,23 @@
   slider.hidden = level.hidden = deviceVolume;
   find('.rock-volume small').hidden = !deviceVolume;
   let index = 0, from = 0, volume = initial, muted = false, mode = 'off';
-  let waitingForRock = true, minimized = false;
+  let waitingForRock = true, docked = false, opposite = false;
+  let preference = '', resumeOnReturn = false, afterDialog = false;
   let player, ready = false, changing = false, automatic = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
   function restore() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(entry));
+      preference = saved?.mode || '';
+      muted = saved?.muted === true;
+      if (Number.isInteger(saved?.volume) && saved.volume > 0 && saved.volume <= 100) volume = saved.volume;
+      opposite = saved?.opposite === true;
+      docked = saved?.docked === true;
       const idx = tracks.findIndex(t => t.id === saved?.id);
       if (idx < 0) return;
       index = idx;
       from = Number.isFinite(saved.time) && saved.time > 0 ? Math.floor(saved.time) : 0;
-      if (Number.isInteger(saved.volume) && saved.volume > 0 && saved.volume <= 100) volume = saved.volume;
-      muted = saved.muted === true;
     } catch { /* Se puede escuchar sin almacenamiento de sesión. */ }
   }
 
@@ -152,7 +185,7 @@
         const t = player.getCurrentTime();
         if (Number.isFinite(t) && (t > 0 || playing)) from = t < player.getDuration()-2 ? Math.floor(t) : 0;
       }
-      sessionStorage.setItem(entry, JSON.stringify({id:tracks[index].id, time:from, mode, volume, muted}));
+      sessionStorage.setItem(entry, JSON.stringify({id:tracks[index].id, time:from, mode, volume, muted, docked, opposite}));
     } catch { /* No depender del almacenamiento. */ }
   }
   function button(btn, name) {
@@ -207,12 +240,18 @@
     panel.classList.toggle('sounding', playing);
     // Al pausar o si el navegador bloquea el sonido, el botón superior permite reanudar.
     // El video de YouTube permanece visible siempre que se reproduce.
-    panel.hidden = mode === 'off' || minimized ||
+    panel.hidden = mode === 'off' ||
       ((small.matches || mode === 'blocked') && panel.classList.contains('compact'));
+    const mini = docked && active && !panel.classList.contains('manual');
+    panel.classList.toggle('mini',mini);
+    panel.classList.toggle('opposite',mini && opposite);
+    const current = tracks[index];
+    button(sizeButton,mini ? 'Ampliar y ajustar volumen · ' + current.title + ' · ' + current.artist : 'Minimizar el video sin pausar');
     toggle.classList.toggle('is-playing', playing);
+    toggle.classList.toggle('needs-tap', mode === 'blocked' && panel.hidden);
     toggle.classList.toggle('can-pause', active);
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    button(toggle, active ? 'Minimizar y pausar rock nacional' :
+    button(toggle, active ? 'Pausar rock nacional' :
       mode === 'paused' ? 'Reanudar rock nacional' : 'Escuchar rock nacional');
     button(play, active ? 'Pausar música' : 'Reproducir música');
     find('.rock-play b').textContent = mode === 'blocked' ? 'Activar rock' : 'Reanudar';
@@ -246,6 +285,8 @@
       (panel.hidden ? toggle : play).focus({preventScroll:true});
   }
   function close(restoreFocus = false) {
+    resumeOnReturn = false;
+    afterDialog = false;
     mode = 'off';
     save();
     dispose();
@@ -259,7 +300,11 @@
     if (mode !== 'on' || playing) return;
     clearTimeout(timer);
     mode = 'blocked';
-    if (!automatic) {
+    if (automatic) {
+      // Si el navegador deniega el sonido, retirar el marco y ofrecer un toque manual.
+      dispose();
+      docked = false;
+    } else {
       panel.classList.add('manual');
       notify('Tocá ▶ en el video de YouTube.');
     }
@@ -334,7 +379,7 @@
       }, 450);
     } else if (state === states.ENDED && playing && !changing) {
       from = 0;
-      if (index < tracks.length-1 && visible()) select(index+1,true);
+      if (mode === 'on' && visible()) select(index+1,true);
       else pause(true);
     }
   }
@@ -371,7 +416,8 @@
   }
   function startTrack(auto = false) {
     waitingForRock = false;
-    minimized = false;
+    resumeOnReturn = false;
+    afterDialog = false;
     automatic = auto;
     panel.hidden = false;
     panel.classList.remove('manual');
@@ -393,16 +439,21 @@
     if (mode === 'on') pause();
     else startTrack();
   }
-  function minimize() {
-    // Nunca dejar un video de YouTube reproduciéndose detrás de la portada.
-    minimized = true;
-    pause();
-    toggle.focus({preventScroll:true});
-  }
-  find('.rock-minimize').addEventListener('click', minimize);
+  sizeButton.addEventListener('click', () => {
+    if (mode !== 'on') { pause(true); return; }
+    showList(false);
+    docked = !docked;
+    paint();
+    save();
+  });
+  moveButton.addEventListener('click', () => {
+    opposite = !opposite;
+    paint();
+    save();
+  });
   toggle.addEventListener('click', e => {
-    if (mode === 'on') minimize();
-    else startTrack();
+    if (mode === 'on') pause(true);
+    else { docked = false; startTrack(); }
     if (e.detail === 0 && mode === 'on' && !panel.hidden) play.focus({preventScroll:true});
   });
   play.addEventListener('click', togglePlayback);
@@ -464,6 +515,7 @@
   } else window.addEventListener('resize',fit);
 
   function interrupt() {
+    resumeOnReturn = false;
     if (panel.hidden) return;
     if (mode === 'on' || !panel.classList.contains('compact')) pause(true);
     else showList(false);
@@ -471,10 +523,28 @@
   document.addEventListener('click', e => {
     const link = e.target.closest('a');
     if (e.target.closest('.ig-ver, .ig-autor, .ig-mas a') ||
-        (link?.hostname === 'www.youtube.com' && /^\/(watch|playlist|shorts\/|@areadelucha\/videos)/.test(link.pathname))) interrupt();
+        (link?.hostname === 'www.youtube.com' && /^\/(watch|playlist|shorts\/|@areadelucha\/videos)/.test(link.pathname))) {
+      // El clic también puede abrir el visor de la propia web.
+      setTimeout(() => {
+        if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
+        afterDialog = false;
+        interrupt();
+      },0);
+    }
   }, true);
   document.querySelectorAll('#player,#ig-viewer').forEach(dialog => {
-    dialog.addEventListener('beforetoggle', e => { if (e.newState === 'open') interrupt(); });
+    function suspend() {
+      if (mode === 'on' && playing) afterDialog = true;
+      interrupt();
+    }
+    dialog.addEventListener('beforetoggle', e => { if (e.newState === 'open') suspend(); });
+    new MutationObserver(()=>{ if (dialog.open) suspend(); }).observe(dialog,{attributes:true,attributeFilter:['open']});
+    dialog.addEventListener('close', () => {
+      if (!afterDialog || document.querySelector('dialog[open], #menu.open')) return;
+      afterDialog = false;
+      if (document.hidden) resumeOnReturn = true;
+      else { docked = true; startTrack(true); }
+    });
   });
   const menu = document.getElementById('menu');
   new MutationObserver(() => {
@@ -483,18 +553,18 @@
     if (menu.getBoundingClientRect().bottom > panel.getBoundingClientRect().top) interrupt();
   }).observe(menu,{attributes:true,attributeFilter:['class']});
 
-  // El sonido de la intro se elige por separado. La portada siempre queda libre,
-  // incluso si había música al salir o se vuelve con el botón Atrás.
+  // Respetar la pausa elegida, los enlaces a contenido y el ahorro de datos.
+  // El intento con sonido se hace después de la intro y solo con el video visible.
   function begin(returning = false) {
     restore();
-    if (document.documentElement.dataset.audioInicio === 'silencio') {
+    const root = document.documentElement;
+    if (root.dataset.audioInicio === 'silencio') {
       waitingForRock = false;
-      mode = 'paused';
+      preference = mode = 'paused';
       save();
     }
-    delete document.documentElement.dataset.audioInicio;
+    delete root.dataset.audioInicio;
     waitingForRock = true;
-    minimized = false;
     mode = 'off';
     panel.hidden = true;
     panel.classList.remove('manual');
@@ -502,18 +572,34 @@
     label();
     volumeUI();
     showList(false);
-    // Un enlace explícito a #rock equivale a pedir el reproductor.
-    if (!returning && location.hash === '#rock' && !document.hidden &&
-        !new URLSearchParams(location.search).has('video') && !navigator.connection?.saveData &&
-        !['2g','slow-2g'].includes(navigator.connection?.effectiveType)) startTrack();
-    else paint();
+    const explicit = location.hash === '#rock' && !returning;
+    const home = ['/', '/index.html'].includes(location.pathname) && (!location.hash || location.hash === '#inicio');
+    const slow = navigator.connection?.saveData || ['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType);
+    const allowed = !document.hidden && !document.querySelector('dialog[open], #menu.open') &&
+      !new URLSearchParams(location.search).has('video') && !root.dataset.entradaIg;
+    const resume = preference === 'on' && !/^(#reel|#desde-instagram)/.test(location.hash);
+    if (allowed && explicit) {
+      docked = false;
+      startTrack();
+    } else if (allowed && !slow && !muted && !deviceVolume && (resume || (home && !preference))) {
+      docked = true;
+      startTrack(true);
+    } else paint();
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) save();
-    else if (mode === 'on' && !screen.firstElementChild) startTrack(true);
+    if (document.hidden) {
+      save();
+      resumeOnReturn = mode === 'on' && playing;
+      if (mode === 'on') {
+        dispose();
+        mode = 'off';
+        showList(false);
+        paint();
+      }
+    } else if (resumeOnReturn && !document.querySelector('dialog[open], #menu.open')) startTrack(true);
   });
-  window.addEventListener('pagehide', () => { save(); dispose(); });
-  window.addEventListener('pageshow', e => { if (e.persisted) begin(true); });
+  window.addEventListener('pagehide', () => { if (!resumeOnReturn) save(); dispose(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) { resumeOnReturn = false; begin(true); } });
   window.addEventListener('hashchange', () => {
     if (location.hash === '#rock' && mode !== 'on') startTrack();
   });

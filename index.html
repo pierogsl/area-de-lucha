@@ -13,7 +13,7 @@
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/estilo.css?v=2">
 <link rel="stylesheet" href="/tatami.css?v=4">
-<link rel="stylesheet" href="/rock.css?v=7">
+<link rel="stylesheet" href="/rock.css?v=8">
 <link rel="stylesheet" href="/reels.css?v=6">
 <link rel="stylesheet" href="/intro.css?v=6">
 <meta property="og:type" content="website">
@@ -38,14 +38,14 @@
 <link rel="stylesheet" href="/reto-adl.css?v=1">
 <link rel="stylesheet" href="/espacio.css?v=3">
 <link rel="stylesheet" href="/orbita.css?v=2">
-<link rel="stylesheet" href="/catalogo.css?v=7">
+<link rel="stylesheet" href="/catalogo.css?v=8">
 <script defer src="/orbita.js?v=2"></script>
 <script defer src="/espacio.js?v=2"></script>
 <script defer src="/movil.js?v=3"></script>
 <script defer src="/continuidad.js?v=9"></script>
-<script defer src="/canal.js?v=16"></script>
+<script defer src="/canal.js?v=17"></script>
 <script defer src="/reto-adl.js?v=1"></script>
-<script defer src="/rock.js?v=13"></script>
+<script defer src="/rock.js?v=14"></script>
 <script defer src="/reels.js?v=8"></script>
 </head>
 <body>
@@ -686,7 +686,6 @@
           <circle cx="52" cy="11" r="4" fill="#ff278e" stroke="none"/>
         </svg>
         <div><h3>¿Se viene un torneo?</h3><p>Contanos dónde, cuándo y quién compite.</p>
-          <a href="#auspiciantes" class="short-link">Opciones para auspiciantes <svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
         </div>
         <div class="convocar">
           <a class="button primary" href="#contacto" data-proponer="cobertura">Proponer cobertura <svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
@@ -916,32 +915,16 @@
       </a>
     </div>
   </section>
-  <section id="auspiciantes" aria-labelledby="titulo-auspicio" tabindex="-1">
-    <div class="wrap auspicio-panel">
-      <img class="auspicio-arte" src="/assets/judo-896.webp" alt="" loading="lazy" decoding="async" width="896" height="504">
-      <div class="auspicio-info">
-        <div class="kicker"><i class="stripes" aria-hidden="true"></i>Auspiciantes</div>
-        <h2 id="titulo-auspicio">Tu marca,<br><em>junto al tatami<span>.</span></em></h2>
-        <p>Apoyá un torneo o una serie de entrevistas con una mención al cierre y un espacio para tu marca en la página del episodio.</p>
-        <div class="auspicio-acciones">
-          <a class="button primary" href="#contacto" data-proponer="auspicio">Quiero auspiciar <svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
-          <a class="text-link" href="/portfolio/">Ver cómo trabajamos <svg class="ico" aria-hidden="true"><use href="#go"/></svg></a>
-        </div>
-        <small>Los auspicios se identifican como tales. El equipo decide los contenidos.</small>
-      </div>
-    </div>
-  </section>
   <section class="section contact" id="contacto" aria-labelledby="titulo-contacto">
     <div class="wrap">
       <div>
         <h2 id="titulo-contacto">Hablemos<span>.</span></h2>
-        <p id="proponer">¿Querés venir al programa, proponer una entrevista, invitarnos a una competencia o auspiciar una cobertura?</p>
+        <p id="proponer">¿Querés venir al programa, proponer una entrevista o invitarnos a una competencia?</p>
         <div class="propuestas" hidden>
           <div role="group" aria-label="Elegí una propuesta para preparar el mensaje" class="motivos">
             <button type="button" data-motivo="cobertura" aria-expanded="false" aria-controls="borrador">Cobertura</button>
             <button type="button" data-motivo="entrevista" aria-expanded="false" aria-controls="borrador">Entrevista</button>
             <button type="button" data-motivo="invitado" aria-expanded="false" aria-controls="borrador">Ser invitado</button>
-            <button type="button" data-motivo="auspicio" aria-expanded="false" aria-controls="borrador">Auspicio</button>
           </div>
           <div id="borrador" hidden>
             <p id="texto-propuesta"></p>
