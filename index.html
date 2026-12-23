@@ -45,7 +45,7 @@
 <script defer src="/continuidad.js?v=9"></script>
 <script defer src="/canal.js?v=17"></script>
 <script defer src="/reto-adl.js?v=1"></script>
-<script defer src="/rock.js?v=14"></script>
+<script defer src="/rock.js?v=15"></script>
 <script defer src="/reels.js?v=8"></script>
 </head>
 <body>
@@ -94,11 +94,13 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const params = new URLSearchParams(location.search);
   const explicit = params.get('intro') === '1';
-  // En el navegador de Instagram el enlace de la bio puede apuntar a la raíz.
+  // Algunas versiones del navegador de Instagram omiten el sitio de procedencia.
+  const instagram = /^(instagram|ig)$/i.test(params.get('utm_source') || '') ||
+    /^https:\/\/(?:[a-z0-9-]+\.)*instagram\.com(?:\/|$)/i.test(document.referrer) ||
+    /\bInstagram[ /]\d/i.test(navigator.userAgent);
   // Respetar siempre un destino elegido, la vuelta atrás y la repetición de la intro.
-  if (!explicit && !location.hash && !params.has('video')
-      && performance.getEntriesByType('navigation')[0]?.type === 'navigate'
-      && (/^(instagram|ig)$/i.test(params.get('utm_source') || '') || /^https:\/\/(?:[a-z0-9-]+\.)*instagram\.com(?:\/|$)/i.test(document.referrer))) {
+  if (instagram && !explicit && !location.hash && !params.has('video')
+      && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
     document.addEventListener('DOMContentLoaded', () => {
       if (location.hash || scrollY) return;
       const section = document.getElementById('desde-instagram');
@@ -135,7 +137,7 @@
   let adjustable=false;
   try { video.volume=level; adjustable=Math.abs(video.volume-level)<.01; } catch {}
   const quiet = !adjustable || prefs?.muted===true || ['paused','off','blocked'].includes(prefs?.mode);
-  let attempt=0;
+  let attempt=0, retryIntro=false;
   let finished=false, leaving=false, startTimer, deadline, fadeTimer, raf;
   const events = new AbortController();
   const listen = (target,type,fn) => target.addEventListener(type,fn,{signal:events.signal});
@@ -181,11 +183,20 @@
     setSound(on);
     video.play().catch(error=>{
       if (finished || id!==attempt) return;
-      if (on && error.name==='NotAllowedError') play(false);
+      if (on && error.name==='NotAllowedError') {
+        retryIntro = id===1;
+        play(false);
+      }
       else finish();
     });
   }
+  listen(intro,'click',e=>{
+    if (!retryIntro || !e.isTrusted || !e.detail || e.target.closest('button') || leaving || finished) return;
+    retryIntro=false;
+    play(true);
+  });
   listen(sound,'click',e=>{
+    retryIntro=false;
     e.stopPropagation();
     if (!video.muted) {
       root.dataset.audioInicio='silencio';

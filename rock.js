@@ -114,6 +114,8 @@
   let waitingForRock = true, docked = false, opposite = false;
   let preference = '', resumeOnReturn = false, afterDialog = false;
   let player, ready = false, changing = false, automatic = false;
+  // Solo el inicio de la visita puede pedir un segundo intento con un toque.
+  let retryOnTap = false;
   let timer, pauseTimer, poll, lastChange = 0, playing = false;
 
   function restore() {
@@ -242,7 +244,8 @@
     // El video de YouTube permanece visible siempre que se reproduce.
     panel.hidden = mode === 'off' ||
       ((small.matches || mode === 'blocked') && panel.classList.contains('compact'));
-    const mini = docked && active && !panel.classList.contains('manual');
+    // El bloqueo quita el panel sin desplazar la portada ni el filtro que se tocó.
+    const mini = docked && (active || mode === 'blocked') && !panel.classList.contains('manual');
     panel.classList.toggle('mini',mini);
     panel.classList.toggle('opposite',mini && opposite);
     const current = tracks[index];
@@ -251,7 +254,7 @@
     toggle.classList.toggle('needs-tap', mode === 'blocked' && panel.hidden);
     toggle.classList.toggle('can-pause', active);
     toggle.setAttribute('aria-expanded', String(!panel.hidden));
-    button(toggle, active ? 'Pausar rock nacional' :
+    button(toggle, active ? 'Pausar rock nacional' : retryOnTap ? 'Escuchar rock nacional al tocar la página' :
       mode === 'paused' ? 'Reanudar rock nacional' : 'Escuchar rock nacional');
     button(play, active ? 'Pausar música' : 'Reproducir música');
     find('.rock-play b').textContent = mode === 'blocked' ? 'Activar rock' : 'Reanudar';
@@ -269,6 +272,7 @@
     try { old?.destroy?.(); } catch { /* El marco ya se retiró. */ }
   }
   function pause(remove = false) {
+    retryOnTap = false;
     const focused = panel.contains(document.activeElement) && document.activeElement;
     clearTimeout(timer);
     clearTimeout(pauseTimer);
@@ -285,6 +289,7 @@
       (panel.hidden ? toggle : play).focus({preventScroll:true});
   }
   function close(restoreFocus = false) {
+    retryOnTap = false;
     resumeOnReturn = false;
     afterDialog = false;
     mode = 'off';
@@ -296,14 +301,16 @@
     paint();
     if (restoreFocus) toggle.focus({preventScroll:true});
   }
-  function blocked() {
+  function blocked(byBrowser = false) {
     if (mode !== 'on' || playing) return;
     clearTimeout(timer);
     mode = 'blocked';
+    retryOnTap = byBrowser && automatic && retryOnTap && ready && !muted;
     if (automatic) {
-      // Si el navegador deniega el sonido, retirar el marco y ofrecer un toque manual.
-      dispose();
-      docked = false;
+      // Dejarlo en pausa para que playVideo pueda ejecutarse dentro del toque.
+      // En el segundo rechazo retirar el video y dejar solo el mando Rock.
+      if (retryOnTap) player.pauseVideo();
+      else dispose();
     } else {
       panel.classList.add('manual');
       notify('Tocá ▶ en el video de YouTube.');
@@ -313,6 +320,7 @@
   }
   function failed() {
     if (panel.hidden) return;
+    retryOnTap = false;
     save();
     dispose();
     if (automatic) {
@@ -347,8 +355,8 @@
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (!playing && mode === 'on') {
-        player.pauseVideo();
-        blocked();
+        if (!automatic) player.pauseVideo();
+        blocked(true);
       }
     }, 9000);
     // Nunca pedir autoplay en la URL. Primero se aplica el volumen elegido.
@@ -365,7 +373,7 @@
         return;
       }
       clearTimeout(timer);
-      automatic = changing = false;
+      retryOnTap = automatic = changing = false;
       playing = true;
       mode = 'on';
       panel.classList.remove('manual');
@@ -409,12 +417,13 @@
           run();
         },
         onStateChange(e) { if (screen.contains(frame)) stateChange(e.data); },
-        onAutoplayBlocked() { if (screen.contains(frame)) blocked(); },
+        onAutoplayBlocked() { if (screen.contains(frame)) blocked(true); },
         onError() { if (screen.contains(frame)) failed(); }
       }});
     }).catch(() => { if (screen.contains(frame)) failed(); });
   }
-  function startTrack(auto = false) {
+  function startTrack(auto = false, allowTap = false) {
+    retryOnTap = allowTap;
     waitingForRock = false;
     resumeOnReturn = false;
     afterDialog = false;
@@ -457,6 +466,19 @@
     if (e.detail === 0 && mode === 'on' && !panel.hidden) play.focus({preventScroll:true});
   });
   play.addEventListener('click', togglePlayback);
+  // El clic llega después de la acción elegida. No usar pointerdown ni touchstart:
+  // también se disparan al deslizar y pueden cambiar el blanco del toque.
+  window.addEventListener('click', e => {
+    if (!retryOnTap || mode !== 'blocked' || muted || document.hidden ||
+        !e.isTrusted || e.defaultPrevented || e.button !== 0 || !e.detail ||
+        e.metaKey || e.ctrlKey || e.altKey || e.shiftKey ||
+        document.querySelector('dialog[open], #menu.open') ||
+        e.target.closest('#rock, #rock-toggle, .hamb, input, label, textarea, select, [contenteditable], .watch, .ig-ver, [aria-haspopup="dialog"]')) return;
+    const link = e.target.closest('a');
+    if (link && (!link.getAttribute('href')?.startsWith('#') || /^#(?:rock|reel-)/.test(link.hash))) return;
+    docked = true;
+    startTrack(true);
+  }, {passive:true});
   slider.addEventListener('input', () => setVolume(slider.valueAsNumber));
   mute.addEventListener('click', () => setVolume(muted ? volume : 0));
   find('.rock-close').addEventListener('click', () => close(true));
@@ -556,6 +578,7 @@
   // Respetar la pausa elegida, los enlaces a contenido y el ahorro de datos.
   // El intento con sonido se hace después de la intro y solo con el video visible.
   function begin(returning = false) {
+    retryOnTap = false;
     restore();
     const root = document.documentElement;
     if (root.dataset.audioInicio === 'silencio') {
@@ -573,17 +596,24 @@
     volumeUI();
     showList(false);
     const explicit = location.hash === '#rock' && !returning;
-    const home = ['/', '/index.html'].includes(location.pathname) && (!location.hash || location.hash === '#inicio');
+    const home = ['/', '/index.html'].includes(location.pathname);
+    const fromInstagram = home && (root.dataset.entradaIg === '1' || location.hash === '#desde-instagram');
+    const landing = fromInstagram || (home && (!location.hash || location.hash === '#inicio'));
     const slow = navigator.connection?.saveData || ['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType);
     const allowed = !document.hidden && !document.querySelector('dialog[open], #menu.open') &&
-      !new URLSearchParams(location.search).has('video') && !root.dataset.entradaIg;
-    const resume = preference === 'on' && !/^(#reel|#desde-instagram)/.test(location.hash);
+      !new URLSearchParams(location.search).has('video');
+    const resume = preference === 'on' && !/^#reel/.test(location.hash);
     if (allowed && explicit) {
       docked = false;
       startTrack();
-    } else if (allowed && !slow && !muted && !deviceVolume && (resume || (home && !preference))) {
+    } else if (allowed && !slow && !muted && (resume || (landing && (!preference || preference === 'blocked')))) {
       docked = true;
-      startTrack(true);
+      if (deviceVolume || preference === 'blocked') {
+        // En teléfonos sin ajuste de volumen por software esperar la interacción.
+        retryOnTap = true;
+        mode = 'blocked';
+        paint();
+      } else startTrack(true, landing);
     } else paint();
   }
   document.addEventListener('visibilitychange', () => {
