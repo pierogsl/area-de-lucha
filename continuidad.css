@@ -356,7 +356,6 @@
 .origen-lista a span{min-width:0;overflow-wrap:anywhere}
 .origen-lista time{white-space:nowrap}
 .origen-lista a[data-adl-paso="inicio"] time{color:#d5deeb}
-.origen-lista a[data-grupo="bjj"] time::before{content:"Total "}
 .origen-inicio[hidden],#estreno-largo[hidden]{display:none}
 .origen-lista :is(a:focus-visible,a:active){outline-offset:-2px}
 @media(max-width:450px){

@@ -11,9 +11,9 @@
   const destination = historyLink || document.createElement('a');
   // Sólo los tres recortes del canal tienen un destino audiovisual cotejado.
   const originals = new Map([
-    ['DbXHaNsu7rU','_xyg6_wNTxQ'],
-    ['DbVnDuxuhFZ','eXesJxQe93E'],
-    ['DbYktXjRI-Z','bQ7E1sBCKlg']
+    ['DbXHaNsu7rU',{video:'_xyg6_wNTxQ',segundo:2}],
+    ['DbVnDuxuhFZ',{video:'eXesJxQe93E',segundo:7}],
+    ['DbYktXjRI-Z',{video:'bQ7E1sBCKlg',segundo:1}]
   ]);
   const [prev,next] = root.querySelectorAll('.ig-pasos button');
   const back = dialog.querySelector('.back');
@@ -258,17 +258,26 @@
     if (thumbs.contains(document.activeElement)) thumbs.children[i].focus({preventScroll:true});
     const shortcode = ids.get(card);
     const source = originals.get(shortcode);
+    if (source) {
+      destination.dataset.adlPaso = 'momento';
+      destination.dataset.adlVideo = source.video;
+    } else {
+      delete destination.dataset.adlPaso;
+      delete destination.dataset.adlVideo;
+      destination.removeAttribute('href');
+    }
     destination.hidden = !source && !historyLink;
     if (!destination.hidden) {
       const topic = card.dataset.disciplina === 'judo' ? 'Judo' : 'BJJ';
-      const caption = source ? 'Ver en YouTube' : 'Historia del ' + topic;
-      destination.href = source ? 'https://www.youtube.com/watch?v=' + source : '/' + topic.toLowerCase() + '/';
+      const marca = source && Math.floor(source.segundo / 60) + ':' + String(source.segundo % 60).padStart(2,'0');
+      const caption = source ? 'YouTube · ' + marca : 'Historia del ' + topic;
+      destination.href = source ? 'https://www.youtube.com/watch?v=' + source.video + '&t=' + source.segundo + 's' : '/' + topic.toLowerCase() + '/';
       destination.target = source ? '_blank' : '_self';
       destination.rel = source ? 'noopener' : 'noopener noreferrer';
       destination.referrerPolicy = source ? 'strict-origin' : 'no-referrer';
       destination.querySelector('b').textContent = caption;
       destination.querySelector('use').setAttribute('href',source ? '#play' : '#out');
-      destination.setAttribute('aria-label',source ? caption + ' · ' + label : caption);
+      destination.setAttribute('aria-label',source ? label + ' · Ver en YouTube desde ' + marca : caption);
     }
     const embed = document.createElement('iframe');
     embed.title = 'Reel de Instagram · ' + label;
