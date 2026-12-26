@@ -181,19 +181,27 @@ def leer_instagram(c, ahora, token, cuenta):
     fb = bool(cuenta)
     if fb and not re.fullmatch(r"[0-9]{5,30}", cuenta):
         raise ValueError("ID inválido")
-    perfil = meta(cuenta or "me", "id,username", token, fb)
-    if perfil.get("username") != "areadelucha":
+    perfil = meta(cuenta or "me", "id,username" if fb else "user_id,username", token, fb)
+    if "data" in perfil:
+        if not isinstance(perfil["data"], list) or len(perfil["data"]) != 1:
+            raise ValueError("Cuenta ambigua")
+        perfil = perfil["data"][0]
+    ident_cuenta = str(perfil.get("id" if fb else "user_id", ""))
+    if (perfil.get("username") != "areadelucha" or not re.fullmatch(r"[0-9]{5,30}", ident_cuenta)
+            or fb and ident_cuenta != cuenta):
         raise ValueError("Otra cuenta")
     base = "id,username,permalink,timestamp,media_type"
     campos = base + ",caption,is_shared_to_feed" + (",media_product_type" if fb else "")
     filas = []
     try:
-        datos = meta((cuenta or "me") + "/media", campos, token, fb, limit=100)
+        datos = meta(ident_cuenta + "/media", campos, token, fb, limit=100)
     except urllib.error.HTTPError as e:
         if fb or e.code != 400:
             raise
         # Algunas modalidades de Instagram Login no exponen el pie de foto.
-        datos = meta("me/media", base, token, fb, limit=100)
+        datos = meta(ident_cuenta + "/media", base, token, fb, limit=100)
+        print("::warning::Meta no expone la descripción. Continuar con las constancias editoriales.", file=sys.stderr)
+        return None
     if not isinstance(datos.get("data"), list):
         raise ValueError("Sin lista de medios")
     pendientes = 0
@@ -207,7 +215,7 @@ def leer_instagram(c, ahora, token, cuenta):
         if ident in c["reels"]:
             continue
         fecha = instante(item["timestamp"])
-        texto = item.get("caption", "")
+        texto = item.get("caption") or ""
         if fecha > ahora or fecha < instante(c["desde"]):
             continue
         ref = c["programados"].get(huella("instagram", texto))
@@ -219,6 +227,9 @@ def leer_instagram(c, ahora, token, cuenta):
         titulo = ref[2] if ref else "Reel de Área de Lucha · " + fecha.astimezone(dt.timezone(dt.timedelta(hours=-3))).strftime("%d/%m/%Y")
         filas.append(dict(red="instagram", id=ident, largo=par[0], segundo=par[1],
                           fecha=fecha.isoformat(), titulo=titulo))
+    if datos["data"] and not any("caption" in item for item in datos["data"]):
+        print("::warning::Sin descripciones disponibles. Se mantienen los Reels anteriores.", file=sys.stderr)
+        return None
     print("Instagram · verificados", len(filas), "a revisar", pendientes, file=sys.stderr)
     return filas
 
