@@ -383,7 +383,7 @@
 #recientes{display:contents}
 #recientes summary{grid-area:1/3;color:#d5deeb;justify-self:end;list-style:none}
 #recientes::details-content{grid-column:1/-1;min-width:0}
-#recientes summary::after,.adl-medicion summary::after{position:static;display:inline-block;vertical-align:middle;margin-left:.3em;font-size:1.15em;line-height:1}
+#recientes summary::after,#recortes summary::after,.adl-medicion summary::after{position:static;display:inline-block;vertical-align:middle;margin-left:.3em;font-size:1.15em;line-height:1}
 #recientes ol{grid-column:1/-1;list-style:none;padding:0;margin:12px 0 0}
 #recientes li{display:flex;align-items:center;gap:4px 20px;padding-block:7px;border-top:1px solid var(--line)}
 #recientes li time{font-size:.83rem;color:#bdcbdb;flex:none;min-width:124px}
@@ -405,6 +405,17 @@
   .estreno-fila{padding-inline:10px;gap:0 5px}
   #estreno-largo,#recientes summary{font-size:.78rem}
 }
+/* Cada minuto aparece una vez, aunque lo compartan las dos redes y el catálogo. */
+#recortes[hidden],#recortes[open]:not([hidden]) ~ .origen-lista .en-recortes{display:none}
+#recortes{margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:#101a28;overflow-wrap:anywhere}
+#recortes summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 14px;font-size:.94rem;line-height:1.3;letter-spacing:0;color:var(--cyan)}
+#recortes ol{list-style:none;margin:0;padding:0 14px}
+#recortes li{display:flex;gap:0 12px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0}
+#recortes li>a{flex:1 1 19rem;min-width:0;padding:6px 0;font-weight:680;font-size:.95rem;line-height:1.35}
+#recortes li>a span{display:block;margin-top:3px;font-size:.875rem;font-weight:630;color:var(--cyan);font-variant-numeric:tabular-nums}
+#recortes li div{display:flex;flex-wrap:wrap;gap:0 16px}
+#recortes li div a{display:inline-flex;align-items:center;min-height:40px;font-size:.9rem;font-weight:650;text-decoration:underline;text-underline-offset:4px;color:#d2ddec}
+#recortes :is(summary,a):is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
 .adl-medicion{max-width:65ch;margin:1rem 0 0;color:#c0c8d5;font-size:.9rem;line-height:1.5}
 .adl-medicion summary{cursor:pointer;width:fit-content;min-height:40px;font-size:1em;display:block;padding:.5rem 0}
 .adl-medicion label{display:flex;gap:.65rem;align-items:center;min-height:44px;cursor:pointer}

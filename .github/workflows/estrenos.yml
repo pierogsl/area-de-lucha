@@ -1,11 +1,11 @@
 name: Estrenos públicos de Área de Lucha
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/estrenos.py', '.github/workflows/estrenos.yml']
+    paths: ['.github/estrenos.py', '.github/momentos.json', '.github/workflows/estrenos.yml']
 permissions:
   contents: write
 concurrency:
@@ -21,20 +21,25 @@ jobs:
         with:
           sparse-checkout: .github
           sparse-checkout-cone-mode: false
+      - name: Recuperar los momentos confirmados fuera de la ventana del canal
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin refs/heads/estrenos-adl
+          test "$(git ls-tree --name-only FETCH_HEAD)" = estrenos.json
+          git show FETCH_HEAD:estrenos.json > "$RUNNER_TEMP/anterior.json"
+      - name: Cotejar las publicaciones de Área de Lucha
+        env:
+          ADL_IG_TOKEN: ${{ secrets.ADL_IG_TOKEN }}
+          ADL_IG_ID: ${{ secrets.ADL_IG_ID }}
+        run: |
+          python3 .github/estrenos.py "$RUNNER_TEMP/anterior.json" > "$RUNNER_TEMP/estrenos.json"
       - name: Publicar solo datos del canal y solo cuando cambien
         run: |
           set -euo pipefail
-          python3 .github/estrenos.py > "$RUNNER_TEMP/estrenos.json"
           git read-tree --empty
           blob=$(git hash-object -w "$RUNNER_TEMP/estrenos.json")
           git update-index --add --cacheinfo 100644,"$blob",estrenos.json
           tree=$(git write-tree)
-          parent=()
-          if git ls-remote --exit-code --heads origin estrenos-adl >/dev/null; then
-            git fetch --depth=1 origin refs/heads/estrenos-adl
-            test "$(git ls-tree --name-only FETCH_HEAD)" = estrenos.json
-            if test "$tree" = "$(git rev-parse FETCH_HEAD^{tree})"; then exit 0; fi
-            parent=(-p FETCH_HEAD)
-          fi
-          next=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" "${parent[@]}" -m "Actualizar los estrenos públicos del canal")
+          if test "$tree" = "$(git rev-parse FETCH_HEAD^{tree})"; then exit 0; fi
+          next=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" -p FETCH_HEAD -m "Actualizar estrenos y momentos de Área de Lucha")
           git push origin "$next:refs/heads/estrenos-adl"

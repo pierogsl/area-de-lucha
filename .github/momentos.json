@@ -1,0 +1,99 @@
+{
+  "canal": "UC7LbuVPc-cIc6lLT0dtv2FQ",
+  "desde": "2026-12-26T00:00:00-03:00",
+  "largos": {
+    "9G58E5zS75c": 6634,
+    "eW1pDaidU-8": 5345,
+    "Z8iFdiO1k18": 5497,
+    "RJ5fG-e5OBs": 6548,
+    "QKQNWxAIuaw": 4013,
+    "FqEhdNLMX0A": 5691,
+    "ZBwcYy1bMZI": 278,
+    "SzS4Qtw0TK4": 380,
+    "GCpLliESKks": 650,
+    "Kc4WKiHeR8o": 491,
+    "jV_TuZFU63I": 825,
+    "Hw1QjJDCt08": 734,
+    "bQ7E1sBCKlg": 674,
+    "_xyg6_wNTxQ": 356,
+    "eXesJxQe93E": 269
+  },
+  "shorts": {
+    "07fb51f66729f43243e5ff4e4d5a4c4558945825bd232048d60f2a11f7593c32": [
+      "SzS4Qtw0TK4",
+      197
+    ],
+    "cc15ed13191b5a834b48716e810760ee32f2970bfaebd2e12bef026532c34e67": [
+      "SzS4Qtw0TK4",
+      63
+    ],
+    "dbe6c028337635c76d5b0ad16298a4395bebe2519db79537942e184be7ff83c2": [
+      "jV_TuZFU63I",
+      404
+    ],
+    "03e4bc9cf251116fb2c944b7c59aeca611bc8ef26badc958900d65b52d280311": [
+      "GCpLliESKks",
+      579
+    ],
+    "8a8c3b4e119bf0162add5ca43125eec9d0e6a4cd66ead02d85dad27520a19474": [
+      "RJ5fG-e5OBs",
+      3867
+    ],
+    "d59bef7ec7fb94a33c45b71196a50db7971fe9c398101ecfef7a9ac21fb2175c": [
+      "9G58E5zS75c",
+      3266
+    ],
+    "dd1385069a0580417a54491436c13fafa2c5433791de68d35f1e6b7e6949d2a0": [
+      "Z8iFdiO1k18",
+      1759
+    ],
+    "1d853abf4adc860eeeee8dcab569a16270e54729eb941ddc50154ed4535f4a98": [
+      "ZBwcYy1bMZI",
+      205
+    ]
+  },
+  "programados": {
+    "66f951bb0a5b8306844e487c645c41cfd21feffa0f172c1907fb41b08cd38aba": [
+      "RJ5fG-e5OBs",
+      3867,
+      "Patín · La sonrisa"
+    ],
+    "a7a3ea3575d44cf5d6eb92d5b282ae4c6c5b8b8877bf471d3ce812b18c467d41": [
+      "9G58E5zS75c",
+      3266,
+      "MMA · Plan de pelea"
+    ],
+    "2f95158a889586d651e7c49485abda11aa5384b505d41c0b55fc60abfbd7d28d": [
+      "Z8iFdiO1k18",
+      1759,
+      "Wellness · Los gastos"
+    ]
+  },
+  "reels": {
+    "DhEcr2pRn8A": {
+      "largo": "Kc4WKiHeR8o",
+      "segundo": 119,
+      "titulo": "Seguí la flecha",
+      "fecha": "2026-12-17T00:00:00-03:00"
+    },
+    "DhGBoFDhYxD": {
+      "largo": "jV_TuZFU63I",
+      "segundo": 773,
+      "titulo": "La marcha de Patricios",
+      "fecha": "2026-12-18T00:00:00-03:00"
+    },
+    "DhRSnQ6BtTw": {
+      "largo": "Kc4WKiHeR8o",
+      "segundo": 90,
+      "titulo": "Arco rojo o arco negro",
+      "fecha": "2026-12-22T00:00:00-03:00"
+    },
+    "DhT3hKZhw8M": {
+      "largo": "GCpLliESKks",
+      "segundo": 581,
+      "titulo": "¿Quién te llevó al tatami?",
+      "fecha": "2026-12-23T00:00:00-03:00"
+    }
+  },
+  "retirados": []
+}
