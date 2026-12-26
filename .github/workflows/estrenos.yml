@@ -1,0 +1,40 @@
+name: Estrenos públicos de Área de Lucha
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/estrenos.py', '.github/workflows/estrenos.yml']
+permissions:
+  contents: write
+concurrency:
+  group: indice-publico-adl
+  cancel-in-progress: false
+jobs:
+  actualizar:
+    if: github.repository == 'pierogsl/area-de-lucha' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          sparse-checkout: .github
+          sparse-checkout-cone-mode: false
+      - name: Publicar solo datos del canal y solo cuando cambien
+        run: |
+          set -euo pipefail
+          python3 .github/estrenos.py > "$RUNNER_TEMP/estrenos.json"
+          git read-tree --empty
+          blob=$(git hash-object -w "$RUNNER_TEMP/estrenos.json")
+          git update-index --add --cacheinfo 100644,"$blob",estrenos.json
+          tree=$(git write-tree)
+          parent=()
+          if git ls-remote --exit-code --heads origin estrenos-adl >/dev/null; then
+            git fetch --depth=1 origin refs/heads/estrenos-adl
+            test "$(git ls-tree --name-only FETCH_HEAD)" = estrenos.json
+            if test "$tree" = "$(git rev-parse FETCH_HEAD^{tree})"; then exit 0; fi
+            parent=(-p FETCH_HEAD)
+          fi
+          next=$(git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit-tree "$tree" "${parent[@]}" -m "Actualizar los estrenos públicos del canal")
+          git push origin "$next:refs/heads/estrenos-adl"
