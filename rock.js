@@ -473,7 +473,7 @@
         !e.isTrusted || e.defaultPrevented || e.button !== 0 || !e.detail ||
         e.metaKey || e.ctrlKey || e.altKey || e.shiftKey ||
         document.querySelector('dialog[open], #menu.open') ||
-        e.target.closest('#rock, #rock-toggle, .hamb, input, label, textarea, select, [contenteditable], .watch, .ig-ver, [aria-haspopup="dialog"]')) return;
+        e.target.closest('#rock, #rock-toggle, .hamb, .adl-medicion, input, label, textarea, select, [contenteditable], .watch, .ig-ver, [aria-haspopup="dialog"]')) return;
     const link = e.target.closest('a');
     if (link && (!link.getAttribute('href')?.startsWith('#') || /^#(?:rock|reel-)/.test(link.hash))) return;
     docked = true;
@@ -535,6 +535,44 @@
     observer.observe(panel);
     observer.observe(queue);
   } else window.addEventListener('resize',fit);
+
+  // El video debe seguir visible. Medir las filas reales después de filtrar:
+  // con letra grande pueden ocupar varias líneas incluso en el mismo teléfono.
+  const clips = document.getElementById('desde-instagram');
+  if (clips) {
+    function acomodar(target, porTeclado) {
+      if (!small.matches || panel.hidden || !panel.classList.contains('mini') || !target?.offsetHeight) return;
+      const mini = panel.getBoundingClientRect();
+      const nav = document.querySelector('.atajos')?.getBoundingClientRect();
+      const margen = porTeclado ? 8 : 4;
+      const arriba = (opposite ? mini.bottom : document.querySelector('.header').getBoundingClientRect().bottom) + margen;
+      const abajo = (opposite ? nav?.top || innerHeight : mini.top) - margen;
+      if (abajo <= arriba) return;
+      let r = target.getBoundingClientRect();
+      // Con el teclado conservar la acción enfocada. Al tocar un filtro, avanzar
+      // solo lo necesario. Si no cabe la lista, dejar a la vista el primer
+      // resultado y mantener los filtros al alcance del pulgar.
+      if (!porTeclado && r.height > abajo - arriba) {
+        const primera = target.querySelector('a[data-grupo]:not([hidden])');
+        if (!primera) return;
+        r = primera.getBoundingClientRect();
+      }
+      const avance = porTeclado && r.top < arriba ? r.top - arriba :
+        Math.max(0, Math.min(r.bottom - abajo, r.top - arriba));
+      if (Math.abs(avance) >= 1) window.scrollBy({top:Math.round(avance),behavior:'instant'});
+    }
+    clips.addEventListener('click', e => {
+      const filtro = e.target.closest('[data-ver]');
+      if (!e.isTrusted || !e.detail || !filtro) return;
+      requestAnimationFrame(() => acomodar(clips.querySelector('.origen-lista'), false));
+    });
+    clips.addEventListener('focusin', e => {
+      if (!e.target.matches(':focus-visible')) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement === e.target) acomodar(e.target, true);
+      });
+    });
+  }
 
   function interrupt() {
     resumeOnReturn = false;

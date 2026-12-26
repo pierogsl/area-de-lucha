@@ -253,6 +253,23 @@ body{padding-bottom:var(--rock-gap,0px)}
  right:auto;left:max(6px,1.25vw,env(safe-area-inset-left));
  bottom:auto;top:calc(var(--header) + 6px)
 }
+/* Si el mini está arriba, los controles de la lista necesitan la reserva de
+   desplazamiento en ese borde. Debajo solo queda la navegación del teléfono. */
+@media(max-width:700px) and (orientation:portrait){
+ :root:has(#rock.mini.opposite:not([hidden])){scroll-padding-bottom:var(--alto-mando)}
+ #rock.mini.opposite:not([hidden]) ~ main #desde-instagram :is(button,a){
+   scroll-margin-top:calc(var(--rock-gap) - 10px)
+ }
+}
+/* En la pantalla corta, los márgenes también crecen con la letra. Así los
+   dos últimos filtros pasan juntos a la segunda línea al ampliar el texto. */
+@media(max-width:349px) and (orientation:portrait){
+ #rock.mini:not([hidden]) ~ main .origen-opciones button{padding-inline:.64em}
+ /* Reservar ancho para el tema y el minuto sin achicar la tipografía. */
+ #rock.mini:not([hidden]) ~ main .origen-lista a[data-grupo]{
+   grid-template-columns:17vw minmax(0,1fr) auto;gap:6px
+ }
+}
 #rock.mini .rock-move .ico{transform:scaleX(-1)}
 #rock.mini .rock-deck{grid-template-columns:var(--mini-side) var(--mini-rail)}
 #rock.mini .rock-screen{height:var(--mini-side)}

@@ -7,9 +7,10 @@
   const label = line.querySelector('span'), date = line.lastElementChild;
   const original = [label.textContent, reason.textContent];
   const schedule = [
-    ['2026-12-22T19:30:00-03:00','video','Al mismo ritmo'],
-    ['2026-12-23T19:30:00-03:00','Short','Bastones en cruce'],
-    ['2026-12-26T19:30:00-03:00','Short','El giro bajo']
+    ['2026-12-26T16:00:00-03:00','Short','Sonreír en la pista'],
+    ['2026-12-26T19:30:00-03:00','Short','El giro bajo'],
+    ['2026-12-28T16:00:00-03:00','Short','El plan de pelea de Cami'],
+    ['2026-12-30T16:00:00-03:00','Short','Los gastos de competir en Wellness']
   ];
   const time = document.createElement('time');
   const formatter = new Intl.DateTimeFormat('es-AR', {day:'numeric',month:'short',timeZone:'America/Argentina/Buenos_Aires'});

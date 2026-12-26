@@ -138,3 +138,8 @@ footer span{color:var(--cyan)}
  .relacionadas a{gap:12px;padding:13px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+nav.desde-reel{display:flex;flex-wrap:wrap;gap:8px;width:100%;min-height:0;margin:6px 0 0;justify-content:start}
+.desde-reel a{border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;font-size:.92rem;line-height:1.35;font-weight:600;text-align:left}
+.desde-reel time{font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:700}
+.desde-reel a:is(:hover,[aria-current]){background:#00dffc14;border-color:var(--cyan)}

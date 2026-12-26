@@ -13,6 +13,8 @@
     'GCpLliESKks':'Kc4WKiHeR8o', // Recorridos por el Regimiento
     'Kc4WKiHeR8o':'jV_TuZFU63I',
     'jV_TuZFU63I':'GCpLliESKks',
+    'ZBwcYy1bMZI':'SzS4Qtw0TK4',
+    'SzS4Qtw0TK4':'ZBwcYy1bMZI',
     'Hw1QjJDCt08':'bQ7E1sBCKlg', // LEF Combat
     'bQ7E1sBCKlg':'Hw1QjJDCt08'
   };
@@ -449,9 +451,37 @@
   const buttons = [...group.querySelectorAll('[data-ver]')];
   const links = [...document.querySelectorAll('.origen-lista [data-grupo]')];
   const known = new Set(links.map(a=>new URL(a.href).searchParams.get('v')));
+  const modos = links.filter(a=>a.dataset.adlPaso==='momento').map(link=>({
+    link, href:link.href, nombre:link.getAttribute('aria-label'),
+    reloj:link.querySelector('time'), instante:link.querySelector('time').textContent,
+    duracion:link.querySelector('time').dateTime
+  }));
+  const desdeCero = document.createElement('button');
+  desdeCero.type = 'button';
+  desdeCero.className = 'origen-inicio';
+  desdeCero.textContent = 'Desde 0:00';
+  desdeCero.setAttribute('aria-label','Desde 0:00 · ver los videos desde el inicio');
+  desdeCero.setAttribute('aria-pressed','false');
+  desdeCero.addEventListener('click',()=>{
+    const inicio = desdeCero.getAttribute('aria-pressed')!=='true';
+    desdeCero.setAttribute('aria-pressed',String(inicio));
+    for (const {link,href,nombre,reloj,instante,duracion} of modos) {
+      const url = new URL(href);
+      if (inicio) url.searchParams.delete('t');
+      link.href = url.href;
+      link.dataset.adlPaso = inicio ? 'inicio' : 'momento';
+      link.setAttribute('aria-label',inicio ? nombre.replace(/desde [\d:]+$/, 'desde el inicio') : nombre);
+      reloj.textContent = inicio ? 'Total '+link.dataset.total : instante;
+      if (inicio) reloj.removeAttribute('datetime');
+      else reloj.dateTime = duracion;
+    }
+  });
+  const titulo = group.closest('.originales').querySelector('.origen-titulo');
+  if (modos.length) titulo.querySelector('span')?.replaceWith(desdeCero);
   for (const button of buttons) button.addEventListener('click',()=>{
     for (const other of buttons) other.setAttribute('aria-pressed', String(other===button));
     for (const link of links) link.hidden = button.dataset.ver!=='todos' && link.dataset.grupo!==button.dataset.ver;
+    desdeCero.hidden = !modos.some(x=>!x.link.hidden);
   });
   group.hidden = false;
   document.addEventListener('click',e=>{
